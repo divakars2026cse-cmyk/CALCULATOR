@@ -1,195 +1,217 @@
+# `index.html`
+
+Save this file in your project folder alongside `style.css` and `script.js`.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CALIZ – A simple calculator you can trust</title>
-  <meta name="description" content="CalcEase is a clear, easy-to-use online calculator with history, keyboard support and a quick percentage helper.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121029">
+  <title>Wavely Music Player</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#calculator">Skip to the calculator</a>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="#top" aria-label="CalcEase home">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-          <rect width="30" height="30" rx="8" fill="#2a4bd7"/>
-          <rect x="6" y="6" width="18" height="6" rx="2" fill="#fff"/>
-          <circle cx="9.5" cy="18" r="1.8" fill="#fff"/><circle cx="15" cy="18" r="1.8" fill="#fff"/><circle cx="20.5" cy="18" r="1.8" fill="#ffe9a8"/>
-          <circle cx="9.5" cy="23" r="1.8" fill="#fff"/><circle cx="15" cy="23" r="1.8" fill="#fff"/><circle cx="20.5" cy="23" r="1.8" fill="#ffe9a8"/>
-        </svg>
-        <span>CalcEase</span>
-      </a>
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">Menu</button>
-      <nav id="mainNav" class="main-nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#features">Features</a>
-        <a href="#percent">Percentage helper</a>
-        <a class="btn btn-small" href="#calculator">Start calculating</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- Hero with the working calculator -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1>Get the right answer, the first time.</h1>
-          <p class="lead">A calculator that shows what you typed, previews the result as you go, and keeps a short history so you never lose your work.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#calculator">Start calculating</a>
-            <a class="btn btn-ghost" href="#how">How it works</a>
+  <div class="shell">
+    <!-- Top Studio Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="material-symbols-outlined">graphic_eq</span>
           </div>
-          <p class="note">Free. No account. Nothing you type leaves your device.</p>
+          <div>
+            <span class="brand-name">STRINGZ</span>
+            <span class="brand-sub">Studio Audio Workspace</span>
+          </div>
         </div>
 
-        <div class="calc-wrap" id="calculator" tabindex="-1">
-          <div class="calc" role="group" aria-label="Calculator">
-            <div class="display">
-              <div class="sub" id="subLine" aria-hidden="true">&nbsp;</div>
-              <output class="main" id="mainLine" for="keys">0</output>
-            </div>
+        <div class="topbar-actions">
+          <input type="file" id="localFileInput" accept="audio/*" multiple hidden>
+          <button type="button" id="addLocalBtn" class="btn-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+            <span>Add local track</span>
+          </button>
+          <button type="button" id="shortcutsBtn" class="btn-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <span class="material-symbols-outlined" aria-hidden="true">keyboard</span>
+          </button>
+          <button type="button" id="profileBtn" class="pill" aria-label="Open user profile">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-            <div class="keys" id="keys">
-              <button type="button" class="key key-clear" data-action="clear" aria-label="Clear all">C</button>
-              <button type="button" class="key key-fn" data-action="back" aria-label="Delete last character">⌫</button>
-              <button type="button" class="key key-op" data-key="%" aria-label="Percent">%</button>
-              <button type="button" class="key key-op" data-key="÷" aria-label="Divide">÷</button>
+    <!-- Main Two-Column Studio Workspace -->
+    <main class="workspace">
+      <!-- LEFT DECK: Now Playing -->
+      <section class="card player-deck" aria-label="Now playing">
+        <div class="deck-status-row">
+          <div class="status-pill">
+            <span id="playingDot" class="status-dot"></span>
+            <span id="playerStateLabel" class="status-text">Ready to play</span>
+          </div>
+          <div class="deck-badges">
+            <span id="playerMoodBadge" class="mood-badge">Focus</span>
+            <button type="button" id="likeCurrentBtn" class="icon-circle" aria-label="Favorite current track" aria-pressed="false">
+              <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+            </button>
+          </div>
+        </div>
 
-              <button type="button" class="key" data-key="7">7</button>
-              <button type="button" class="key" data-key="8">8</button>
-              <button type="button" class="key" data-key="9">9</button>
-              <button type="button" class="key key-op" data-key="×" aria-label="Multiply">×</button>
-
-              <button type="button" class="key" data-key="4">4</button>
-              <button type="button" class="key" data-key="5">5</button>
-              <button type="button" class="key" data-key="6">6</button>
-              <button type="button" class="key key-op" data-key="−" aria-label="Subtract">−</button>
-
-              <button type="button" class="key" data-key="1">1</button>
-              <button type="button" class="key" data-key="2">2</button>
-              <button type="button" class="key" data-key="3">3</button>
-              <button type="button" class="key key-op" data-key="+" aria-label="Add">+</button>
-
-              <button type="button" class="key key-zero" data-key="0">0</button>
-              <button type="button" class="key" data-key="." aria-label="Decimal point">.</button>
-              <button type="button" class="key key-eq" data-action="equals" aria-label="Equals">=</button>
-            </div>
-
-            <p class="calc-status" id="calcStatus" role="status" aria-live="polite"></p>
-            <p class="tip">Tip: you can type on your keyboard. Enter gives the result, Esc clears.</p>
+        <div class="vinyl-stage">
+          <div id="vinyl" class="vinyl-disc" aria-hidden="true">
+            <div class="vinyl-spindle"></div>
           </div>
 
-          <div class="history panel">
-            <div class="history-head">
-              <h2 class="h3">History</h2>
-              <div class="history-actions">
-                <button type="button" class="btn btn-ghost btn-small" id="copyBtn">Copy result</button>
-                <button type="button" class="btn btn-ghost btn-small" id="clearHistory" hidden>Clear history</button>
+          <div class="track-heading">
+            <div class="title-row">
+              <h1 id="title">Midnight Telemetry</h1>
+              <div id="eqBars" class="eq-bars" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
               </div>
             </div>
-
-            <div id="historyEmpty" class="empty">
-              <p><strong>No calculations yet.</strong></p>
-              <p>Press = after a sum and it will show up here.</p>
-              <button type="button" class="btn btn-ghost btn-small" id="tryExample">Try an example</button>
-            </div>
-            <ul id="historyList" class="history-list"></ul>
+            <p id="artist" class="artist-name">T. Schürger</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- How it works -->
-    <section class="section alt" id="how">
-      <div class="container">
-        <h2>Three steps, no manual needed</h2>
-        <ol class="steps">
-          <li>
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Type your sum</h3>
-            <p>Tap the keys or use your keyboard. Your full calculation stays visible.</p>
-          </li>
-          <li>
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Check the preview</h3>
-            <p>The answer appears above your sum while you type, so mistakes show up early.</p>
-          </li>
-          <li>
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Press = and reuse it</h3>
-            <p>Copy the result, or tap a past answer in History to carry on from it.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="section" id="features">
-      <div class="container">
-        <h2>Small things that make it easier</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Correct order of operations</h3>
-            <p>Multiplication and division come before addition and subtraction, like on paper.</p>
-          </article>
-          <article class="card">
-            <h3>Clear error messages</h3>
-            <p>Dividing by zero or ending on an operator tells you what to fix.</p>
-          </article>
-          <article class="card">
-            <h3>Works with a keyboard</h3>
-            <p>Every key can be typed, and every button can be reached with Tab.</p>
-          </article>
-          <article class="card">
-            <h3>Private by design</h3>
-            <p>History is saved only in your browser. Nothing is sent anywhere.</p>
-          </article>
+        <div class="progress-block">
+          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" class="wavely-range">
+          <div class="time-row">
+            <span id="current" class="mono-time">0:00</span>
+            <span id="duration" class="mono-time">0:00</span>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Percentage helper (form with labels, errors, success) -->
-    <section class="section alt" id="percent" aria-labelledby="percentTitle">
-      <div class="container narrow">
-        <h2 id="percentTitle">Percentage helper</h2>
-        <p class="section-sub">Find a percentage of any number, then send the answer to the calculator.</p>
+        <div class="transport">
+          <button type="button" id="shuffleBtn" class="ctrl-ghost" aria-label="Shuffle queue" aria-pressed="false" title="Shuffle (S)">
+            <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>
+          </button>
+          <button type="button" id="prev" class="ctrl-secondary" aria-label="Previous song">
+            <span class="material-symbols-outlined" aria-hidden="true">skip_previous</span>
+          </button>
+          <button type="button" id="play" class="ctrl-primary" aria-label="Play">
+            <span class="material-symbols-outlined" id="playIcon" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+          </button>
+          <button type="button" id="next" class="ctrl-secondary" aria-label="Next song">
+            <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
+          </button>
+          <button type="button" id="loop" class="ctrl-ghost" aria-label="Loop mode" aria-pressed="false" title="Loop mode (L)">
+            <span class="material-symbols-outlined" id="loopIcon" aria-hidden="true">repeat</span>
+          </button>
+        </div>
 
-        <form id="percentForm" class="panel" novalidate>
-          <div class="row">
-            <div class="field">
-              <label for="pct">Percent</label>
-              <input id="pct" type="number" inputmode="decimal" step="any" placeholder="e.g. 15" aria-describedby="pctError">
-              <p class="error" id="pctError" role="alert" hidden></p>
-            </div>
-            <div class="field">
-              <label for="base">Of this number</label>
-              <input id="base" type="number" inputmode="decimal" step="any" placeholder="e.g. 80" aria-describedby="baseError">
-              <p class="error" id="baseError" role="alert" hidden></p>
-            </div>
+        <div class="volume-row">
+          <button type="button" id="muteBtn" class="icon-circle-sm" aria-label="Mute">
+            <span class="material-symbols-outlined" id="volumeIcon" aria-hidden="true">volume_up</span>
+          </button>
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" aria-label="Volume" class="wavely-range flex-1">
+          <button type="button" id="speedBtn" class="speed-btn" aria-label="Playback speed">
+            <span>1.0x</span>
+          </button>
+        </div>
+
+        <div class="utility-strip">
+          <div class="utility-group">
+            <button type="button" id="autoplay" class="pill active" aria-pressed="true">
+              <span class="material-symbols-outlined" aria-hidden="true">autoplay</span>
+              <span>Autoplay on</span>
+            </button>
+            <button type="button" id="mic" class="pill">
+              <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+              <span>Voice</span>
+            </button>
           </div>
-          <div class="form-actions">
-            <button type="submit" class="btn">Work it out</button>
-            <button type="button" class="btn btn-ghost" id="sendToCalc" hidden>Use in calculator</button>
+
+          <div class="sleep-group">
+            <span class="material-symbols-outlined" aria-hidden="true">bedtime</span>
+            <select id="sleep" aria-label="Sleep timer" class="sleep-select">
+              <option value="0">Sleep: off</option>
+              <option value="0.5">30s (test)</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="60">60 min</option>
+            </select>
+            <span id="sleepLabel" class="sleep-label"></span>
           </div>
-          <p class="form-status" id="percentStatus" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-  </main>
+        </div>
+      </section>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p><strong>CalcEase</strong> – a student project.</p>
-      <p><a href="#top">Back to top</a></p>
-    </div>
-  </footer>
+      <!-- RIGHT WORKSPACE: Library, Queue, Playlists, Lyrics -->
+      <section class="card library-deck" aria-label="Music library">
+        <nav class="tabs" aria-label="Library sections">
+          <button type="button" class="tab-btn active" data-view="home">
+            <span class="material-symbols-outlined" aria-hidden="true">library_music</span>
+            <span>Discover</span>
+          </button>
+          <button type="button" class="tab-btn" data-view="queue">
+            <span class="material-symbols-outlined" aria-hidden="true">queue_music</span>
+            <span>Queue</span>
+          </button>
+          <button type="button" class="tab-btn" data-view="playlists">
+            <span class="material-symbols-outlined" aria-hidden="true">playlist_play</span>
+            <span>Playlists</span>
+          </button>
+          <button type="button" class="tab-btn" data-view="lyrics">
+            <span class="material-symbols-outlined" aria-hidden="true">lyrics</span>
+            <span>Lyrics</span>
+          </button>
+        </nav>
 
+        <!-- VIEW: DISCOVER -->
+        <div id="viewHome" class="view">
+          <div id="suggest" class="suggest-banner"></div>
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+              <input type="search" id="searchInput" placeholder="Search tracks or artists..." aria-label="Search tracks or artists">
+            </div>
+            <div id="chips" class="chips"></div>
+          </div>
+          <ul id="homeList" class="track-list"></ul>
+        </div>
+
+        <!-- VIEW: QUEUE -->
+        <div id="viewQueue" class="view" hidden>
+          <div class="section-head">
+            <h2>Up next</h2>
+            <span id="queueCount" class="muted-count"></span>
+          </div>
+          <ul id="queueList" class="track-list"></ul>
+        </div>
+
+        <!-- VIEW: PLAYLISTS -->
+        <div id="viewPlaylists" class="view" hidden>
+          <div id="plBody" class="pl-body"></div>
+        </div>
+
+        <!-- VIEW: LYRICS -->
+        <div id="viewLyrics" class="view" hidden>
+          <div class="section-head border-bottom">
+            <h2 id="lyrTitle"></h2>
+            <button type="button" id="editLyrics" class="pill">
+              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              <span>Edit lyrics</span>
+            </button>
+          </div>
+          <div id="lyrics" class="lyrics-box"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg"></dialog>
+  <div id="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>
+```
