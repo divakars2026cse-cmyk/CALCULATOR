@@ -1,217 +1,187 @@
-# `index.html`
 
-Save this file in your project folder alongside `style.css` and `script.js`.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#121029">
-  <title>Wavely Music Player</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Precision Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="shell">
-    <!-- Top Studio Bar -->
+  <div class="app-shell">
+    <!-- Top Studio Header -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <span class="material-symbols-outlined">graphic_eq</span>
+            <span class="material-symbols-outlined">calculate</span>
           </div>
           <div>
-            <span class="brand-name">STRINGZ</span>
-            <span class="brand-sub">Studio Audio Workspace</span>
+            <span class="brand-title">Precision Studio</span>
+            <span class="brand-sub">Arithmetic, scientific &amp; history log</span>
           </div>
         </div>
 
-        <div class="topbar-actions">
-          <input type="file" id="localFileInput" accept="audio/*" multiple hidden>
-          <button type="button" id="addLocalBtn" class="btn-secondary">
-            <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
-            <span>Add local track</span>
-          </button>
-          <button type="button" id="shortcutsBtn" class="btn-icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
-            <span class="material-symbols-outlined" aria-hidden="true">keyboard</span>
-          </button>
-          <button type="button" id="profileBtn" class="pill" aria-label="Open user profile">
-            <span class="material-symbols-outlined" aria-hidden="true">person</span>
-            <span>Profile</span>
-          </button>
-        </div>
+        <button id="copyResultBtn" class="btn-icon" type="button" aria-label="Copy result" title="Copy result (C)">
+          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+        </button>
       </div>
     </header>
 
-    <!-- Main Two-Column Studio Workspace -->
+    <!-- Main Two-Column Workspace -->
     <main class="workspace">
-      <!-- LEFT DECK: Now Playing -->
-      <section class="card player-deck" aria-label="Now playing">
-        <div class="deck-status-row">
-          <div class="status-pill">
-            <span id="playingDot" class="status-dot"></span>
-            <span id="playerStateLabel" class="status-text">Ready to play</span>
-          </div>
-          <div class="deck-badges">
-            <span id="playerMoodBadge" class="mood-badge">Focus</span>
-            <button type="button" id="likeCurrentBtn" class="icon-circle" aria-label="Favorite current track" aria-pressed="false">
-              <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="vinyl-stage">
-          <div id="vinyl" class="vinyl-disc" aria-hidden="true">
-            <div class="vinyl-spindle"></div>
-          </div>
-
-          <div class="track-heading">
-            <div class="title-row">
-              <h1 id="title">Midnight Telemetry</h1>
-              <div id="eqBars" class="eq-bars" aria-hidden="true">
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-                <span class="eq-bar"></span>
-              </div>
+      <!-- LEFT: Calculator Instrument -->
+      <section class="card calc-card" aria-label="Calculator">
+        <div class="status-bar">
+          <div class="status-left">
+            <div class="tablist" role="tablist" aria-label="Calculator modes">
+              <button role="tab" id="tab-standard" aria-selected="false" type="button" class="tab-btn">Standard</button>
+              <button role="tab" id="tab-scientific" aria-selected="true" type="button" class="tab-btn active">Scientific</button>
             </div>
-            <p id="artist" class="artist-name">T. Schürger</p>
+            <button id="angleToggleBtn" type="button" class="chip chip-primary" aria-pressed="true">DEG</button>
+          </div>
+
+          <div class="status-right">
+            <span id="memoryChip" class="chip chip-memory" hidden>
+              <span id="memoryChipText">M: 0</span>
+              <button id="memoryChipClear" type="button" aria-label="Clear memory" class="chip-close">×</button>
+            </span>
+            <button id="ansChip" type="button" class="chip" title="Insert last answer">Ans</button>
           </div>
         </div>
 
-        <div class="progress-block">
-          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Seek track position" class="wavely-range">
-          <div class="time-row">
-            <span id="current" class="mono-time">0:00</span>
-            <span id="duration" class="mono-time">0:00</span>
+        <!-- Display Well -->
+        <div class="display-well">
+          <div class="display-meta">
+            <span id="exprHistoryLabel" class="expr-history">Ready</span>
+            <span id="livePreviewBadge" class="live-preview" aria-live="polite"></span>
+          </div>
+          <output id="mainDisplay" class="main-display">0</output>
+          <div id="errorBanner" class="error-banner" hidden>
+            <span id="errorText">Cannot divide by zero</span>
+            <button id="errorClearBtn" type="button" class="error-reset">Reset</button>
           </div>
         </div>
 
-        <div class="transport">
-          <button type="button" id="shuffleBtn" class="ctrl-ghost" aria-label="Shuffle queue" aria-pressed="false" title="Shuffle (S)">
-            <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>
-          </button>
-          <button type="button" id="prev" class="ctrl-secondary" aria-label="Previous song">
-            <span class="material-symbols-outlined" aria-hidden="true">skip_previous</span>
-          </button>
-          <button type="button" id="play" class="ctrl-primary" aria-label="Play">
-            <span class="material-symbols-outlined" id="playIcon" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
-          </button>
-          <button type="button" id="next" class="ctrl-secondary" aria-label="Next song">
-            <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
-          </button>
-          <button type="button" id="loop" class="ctrl-ghost" aria-label="Loop mode" aria-pressed="false" title="Loop mode (L)">
-            <span class="material-symbols-outlined" id="loopIcon" aria-hidden="true">repeat</span>
-          </button>
+        <!-- Memory Row -->
+        <div class="mem-grid">
+          <button type="button" data-mem="mc" class="mem-key">MC</button>
+          <button type="button" data-mem="mr" class="mem-key">MR</button>
+          <button type="button" data-mem="m+" class="mem-key">M+</button>
+          <button type="button" data-mem="m-" class="mem-key">M−</button>
         </div>
 
-        <div class="volume-row">
-          <button type="button" id="muteBtn" class="icon-circle-sm" aria-label="Mute">
-            <span class="material-symbols-outlined" id="volumeIcon" aria-hidden="true">volume_up</span>
-          </button>
-          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" aria-label="Volume" class="wavely-range flex-1">
-          <button type="button" id="speedBtn" class="speed-btn" aria-label="Playback speed">
-            <span>1.0x</span>
-          </button>
+        <!-- Advanced Scientific Panel -->
+        <div id="sci-drawer" class="sci-panel">
+          <div class="sci-header">
+            <span class="sci-title">Advanced Scientific Panel</span>
+            <button id="secondFnBtn" type="button" aria-pressed="false" class="btn-shift">2nd</button>
+          </div>
+          <div class="sci-grid">
+            <button type="button" data-fn="sin(" data-fn-alt="asin(" data-label="sin" data-label-alt="sin⁻¹" class="calc-key sci-key sci-shift">sin</button>
+            <button type="button" data-fn="cos(" data-fn-alt="acos(" data-label="cos" data-label-alt="cos⁻¹" class="calc-key sci-key sci-shift">cos</button>
+            <button type="button" data-fn="tan(" data-fn-alt="atan(" data-label="tan" data-label-alt="tan⁻¹" class="calc-key sci-key sci-shift">tan</button>
+            <button type="button" data-fn="sqrt(" data-fn-alt="cbrt(" data-label="√" data-label-alt="∛" class="calc-key sci-key sci-shift">√</button>
+            <button type="button" data-val="^2" data-val-alt="^3" data-label="x²" data-label-alt="x³" class="calc-key sci-key sci-shift">x²</button>
+
+            <button type="button" data-val="^" class="calc-key sci-key">xʸ</button>
+            <button type="button" data-fn="10^(" class="calc-key sci-key">10ˣ</button>
+            <button type="button" data-fn="log(" class="calc-key sci-key">log</button>
+            <button type="button" data-fn="ln(" class="calc-key sci-key">ln</button>
+            <button type="button" data-fn="e^(" class="calc-key sci-key">eˣ</button>
+
+            <button type="button" data-val="(" class="calc-key sci-key">(</button>
+            <button type="button" data-val=")" class="calc-key sci-key">)</button>
+            <button type="button" data-fn="abs(" class="calc-key sci-key">|x|</button>
+            <button type="button" data-val="!" class="calc-key sci-key">n!</button>
+            <button type="button" data-val="π" class="calc-key sci-key">π</button>
+          </div>
         </div>
 
-        <div class="utility-strip">
-          <div class="utility-group">
-            <button type="button" id="autoplay" class="pill active" aria-pressed="true">
-              <span class="material-symbols-outlined" aria-hidden="true">autoplay</span>
-              <span>Autoplay on</span>
-            </button>
-            <button type="button" id="mic" class="pill">
-              <span class="material-symbols-outlined" aria-hidden="true">mic</span>
-              <span>Voice</span>
-            </button>
-          </div>
+        <!-- Primary Arithmetic Keypad -->
+        <div id="calcKeypad" class="keypad-grid">
+          <button type="button" data-action="clear" data-key="Escape" class="calc-key key-fn key-clear">AC</button>
+          <button type="button" data-action="negate" class="calc-key key-fn">±</button>
+          <button type="button" data-val="%" data-key="%" class="calc-key key-fn">%</button>
+          <button type="button" data-val="÷" data-key="/" class="calc-key key-op">÷</button>
 
-          <div class="sleep-group">
-            <span class="material-symbols-outlined" aria-hidden="true">bedtime</span>
-            <select id="sleep" aria-label="Sleep timer" class="sleep-select">
-              <option value="0">Sleep: off</option>
-              <option value="0.5">30s (test)</option>
-              <option value="15">15 min</option>
-              <option value="30">30 min</option>
-              <option value="60">60 min</option>
-            </select>
-            <span id="sleepLabel" class="sleep-label"></span>
-          </div>
+          <button type="button" data-val="7" data-key="7" class="calc-key">7</button>
+          <button type="button" data-val="8" data-key="8" class="calc-key">8</button>
+          <button type="button" data-val="9" data-key="9" class="calc-key">9</button>
+          <button type="button" data-val="×" data-key="*" class="calc-key key-op">×</button>
+
+          <button type="button" data-val="4" data-key="4" class="calc-key">4</button>
+          <button type="button" data-val="5" data-key="5" class="calc-key">5</button>
+          <button type="button" data-val="6" data-key="6" class="calc-key">6</button>
+          <button type="button" data-val="−" data-key="-" class="calc-key key-op">−</button>
+
+          <button type="button" data-val="1" data-key="1" class="calc-key">1</button>
+          <button type="button" data-val="2" data-key="2" class="calc-key">2</button>
+          <button type="button" data-val="3" data-key="3" class="calc-key">3</button>
+          <button type="button" data-val="+" data-key="+" class="calc-key key-op">+</button>
+
+          <button type="button" data-val="0" data-key="0" class="calc-key">0</button>
+          <button type="button" data-val="." data-key="." class="calc-key">.</button>
+          <button type="button" data-action="backspace" data-key="Backspace" aria-label="Backspace" class="calc-key">
+            <span class="material-symbols-outlined" aria-hidden="true">backspace</span>
+          </button>
+          <button type="button" data-action="equals" data-key="Enter" aria-label="Equals" class="calc-key key-equals">=</button>
         </div>
       </section>
 
-      <!-- RIGHT WORKSPACE: Library, Queue, Playlists, Lyrics -->
-      <section class="card library-deck" aria-label="Music library">
-        <nav class="tabs" aria-label="Library sections">
-          <button type="button" class="tab-btn active" data-view="home">
-            <span class="material-symbols-outlined" aria-hidden="true">library_music</span>
-            <span>Discover</span>
-          </button>
-          <button type="button" class="tab-btn" data-view="queue">
-            <span class="material-symbols-outlined" aria-hidden="true">queue_music</span>
-            <span>Queue</span>
-          </button>
-          <button type="button" class="tab-btn" data-view="playlists">
-            <span class="material-symbols-outlined" aria-hidden="true">playlist_play</span>
-            <span>Playlists</span>
-          </button>
-          <button type="button" class="tab-btn" data-view="lyrics">
-            <span class="material-symbols-outlined" aria-hidden="true">lyrics</span>
-            <span>Lyrics</span>
-          </button>
-        </nav>
+      <!-- RIGHT: History Log & Quick Tools -->
+      <aside class="card side-card" aria-label="History log and quick tools">
+        <div class="side-header">
+          <div class="tablist" role="tablist" aria-label="Workspace panels">
+            <button role="tab" id="tab-tape" aria-selected="true" type="button" class="tab-btn active">History Log</button>
+            <button role="tab" id="tab-tools" aria-selected="false" type="button" class="tab-btn">Quick Tools</button>
+          </div>
+          <button id="clearTapeBtn" type="button" class="btn-secondary">Clear log</button>
+        </div>
 
-        <!-- VIEW: DISCOVER -->
-        <div id="viewHome" class="view">
-          <div id="suggest" class="suggest-banner"></div>
-          <div class="filter-bar">
-            <div class="search-wrap">
-              <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
-              <input type="search" id="searchInput" placeholder="Search tracks or artists..." aria-label="Search tracks or artists">
+        <div id="panel-tape" class="panel">
+          <div class="filter-row">
+            <input id="historySearch" type="search" placeholder="Filter history..." aria-label="Filter calculation history" class="search-input" />
+            <button id="filterStarredBtn" type="button" aria-pressed="false" class="btn-secondary">★ Starred</button>
+          </div>
+          <div class="tape-meta">
+            <span>Click any entry to reuse its result</span>
+            <span id="tapeCount">3 entries</span>
+          </div>
+          <div id="tapeList" class="tape-list"></div>
+        </div>
+
+        <div id="panel-tools" class="panel" hidden>
+          <div>
+            <h2 class="section-label">Quick modifiers</h2>
+            <div class="quick-grid">
+              <button type="button" data-quick="× 1.1" class="quick-mod">+10%</button>
+              <button type="button" data-quick="× 1.15" class="quick-mod">+15%</button>
+              <button type="button" data-quick="× 1.2" class="quick-mod">+20%</button>
+              <button type="button" data-quick="÷ 2" class="quick-mod">÷ 2</button>
+              <button type="button" data-quick="÷ 3" class="quick-mod">÷ 3</button>
+              <button type="button" data-quick="÷ 4" class="quick-mod">÷ 4</button>
             </div>
-            <div id="chips" class="chips"></div>
           </div>
-          <ul id="homeList" class="track-list"></ul>
-        </div>
 
-        <!-- VIEW: QUEUE -->
-        <div id="viewQueue" class="view" hidden>
-          <div class="section-head">
-            <h2>Up next</h2>
-            <span id="queueCount" class="muted-count"></span>
+          <div class="shortcuts-box">
+            <h2 class="section-label">Keyboard shortcuts</h2>
+            <div class="shortcut-row"><span>Evaluate equation</span><kbd>Enter</kbd></div>
+            <div class="shortcut-row"><span>Clear all</span><kbd>Esc</kbd></div>
+            <div class="shortcut-row"><span>Delete last digit</span><kbd>Backspace</kbd></div>
+            <div class="shortcut-row"><span>Copy result</span><kbd>C</kbd></div>
           </div>
-          <ul id="queueList" class="track-list"></ul>
         </div>
-
-        <!-- VIEW: PLAYLISTS -->
-        <div id="viewPlaylists" class="view" hidden>
-          <div id="plBody" class="pl-body"></div>
-        </div>
-
-        <!-- VIEW: LYRICS -->
-        <div id="viewLyrics" class="view" hidden>
-          <div class="section-head border-bottom">
-            <h2 id="lyrTitle"></h2>
-            <button type="button" id="editLyrics" class="pill">
-              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-              <span>Edit lyrics</span>
-            </button>
-          </div>
-          <div id="lyrics" class="lyrics-box"></div>
-        </div>
-      </section>
+      </aside>
     </main>
   </div>
 
-  <dialog id="dlg"></dialog>
-  <div id="toast" role="status"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="script.js"></script>
 </body>
 </html>
-```
+
