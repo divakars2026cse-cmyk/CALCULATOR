@@ -1,8 +1,4 @@
-# `script.js`
 
-Save this file in your project folder alongside `index.html` and `style.css`.
-
-```javascript
 (function () {
   const mainDisplay = document.getElementById("mainDisplay");
   const exprHistoryLabel = document.getElementById("exprHistoryLabel");
@@ -472,4 +468,4 @@ Save this file in your project folder alongside `index.html` and `style.css`.
   renderTape();
   updateDisplay();
 })();
-```
+
