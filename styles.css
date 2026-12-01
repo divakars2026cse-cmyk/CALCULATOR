@@ -1,8 +1,4 @@
-# `style.css`
 
-Save this file in your project folder alongside `index.html` and `script.js`.
-
-```css
 :root {
   --surface: #faf8ff;
   --surface-lowest: #ffffff;
@@ -565,4 +561,3 @@ kbd {
   font-size: 12px;
   font-weight: 600;
 }
-```
