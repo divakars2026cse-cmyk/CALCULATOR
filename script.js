@@ -1,15 +1,45 @@
 
 (function () {
+  // Navigation between Calculator, Unit Converter, and History pages (PC + Mobile)
+  const pages = {
+    calculator: document.getElementById("page-calculator"),
+    converter: document.getElementById("page-converter"),
+    history: document.getElementById("page-history")
+  };
+  let activePage = "calculator";
+
+  function switchPage(name) {
+    activePage = name;
+    Object.entries(pages).forEach(([k, el]) => { el.hidden = k !== name; });
+    document.querySelectorAll(".nav-pill, .mobile-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.page === name);
+    });
+    if (name === "history") renderHistoryPage();
+  }
+
+  document.querySelectorAll(".nav-pill, .mobile-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchPage(btn.dataset.page));
+  });
+
+  // Shared Toast
+  const toastEl = document.getElementById("toast");
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { toastEl.hidden = true; }, 1800);
+  }
+
+  // Calculator State & Elements
   const mainDisplay = document.getElementById("mainDisplay");
   const exprHistoryLabel = document.getElementById("exprHistoryLabel");
   const livePreviewBadge = document.getElementById("livePreviewBadge");
   const errorBanner = document.getElementById("errorBanner");
   const errorText = document.getElementById("errorText");
   const errorClearBtn = document.getElementById("errorClearBtn");
-  const tapeList = document.getElementById("tapeList");
-  const tapeCount = document.getElementById("tapeCount");
+  const sideTapeList = document.getElementById("sideTapeList");
   const clearTapeBtn = document.getElementById("clearTapeBtn");
-  const copyResultBtn = document.getElementById("copyResultBtn");
+  const copyActiveBtn = document.getElementById("copyActiveBtn");
   const ansChip = document.getElementById("ansChip");
   const memoryChip = document.getElementById("memoryChip");
   const memoryChipText = document.getElementById("memoryChipText");
@@ -22,68 +52,38 @@
   const tabTools = document.getElementById("tab-tools");
   const panelTape = document.getElementById("panel-tape");
   const panelTools = document.getElementById("panel-tools");
-  const historySearch = document.getElementById("historySearch");
-  const filterStarredBtn = document.getElementById("filterStarredBtn");
   const secondFnBtn = document.getElementById("secondFnBtn");
-  const toastEl = document.getElementById("toast");
 
   let expression = "";
   let lastAnswer = 260.4;
   let memoryValue = null;
   let isDegree = true;
   let justEvaluated = false;
-  let showStarredOnly = false;
   let isSecondFn = false;
 
   let tape = [
     { expr: "240 × 1.085", result: "260.4", time: "2m ago", starred: true },
     { expr: "1,450 − 320", result: "1,130", time: "14m ago", starred: false },
-    { expr: "4,800 ÷ 12", result: "400", time: "1h ago", starred: false }
+    { expr: "4,800 ÷ 12", result: "400", time: "1h ago", starred: true }
   ];
 
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => {
-      toastEl.hidden = true;
-    }, 2000);
-  }
-
-  // Safe recursive-descent math parser (no eval)
+  // Safe recursive-descent math parser
   function evaluateExpression(rawExpr) {
     if (!rawExpr || !rawExpr.trim()) return null;
-
-    let s = rawExpr
-      .replace(/,/g, "")
-      .replace(/×/g, "*")
-      .replace(/÷/g, "/")
-      .replace(/−/g, "-")
-      .replace(/π/g, String(Math.PI));
-
+    let s = rawExpr.replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, String(Math.PI));
     while (/[+\-*/^(]$/.test(s)) s = s.slice(0, -1);
     if (!s) return null;
-
-    let openCount = (s.match(/\(/g) || []).length;
-    let closeCount = (s.match(/\)/g) || []).length;
-    while (openCount > closeCount) {
-      s += ")";
-      closeCount++;
-    }
+    let open = (s.match(/\(/g) || []).length, close = (s.match(/\)/g) || []).length;
+    while (open > close) { s += ")"; close++; }
 
     const tokens = [];
-    let i = 0;
-    while (i < s.length) {
+    for (let i = 0; i < s.length;) {
       const ch = s[i];
-      if (/\s/.test(ch)) {
-        i++;
-        continue;
-      }
+      if (/\s/.test(ch)) { i++; continue; }
       if (/[0-9.]/.test(ch)) {
-        let num = "";
-        while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
-        if ((num.match(/\./g) || []).length > 1) throw new Error("Invalid number");
-        tokens.push({ type: "num", value: parseFloat(num) });
+        let n = "";
+        while (i < s.length && /[0-9.]/.test(s[i])) n += s[i++];
+        tokens.push({ type: "num", value: parseFloat(n) });
         continue;
       }
       if (/[a-zA-Z]/.test(ch)) {
@@ -92,182 +92,129 @@
         tokens.push({ type: "id", value: id.toLowerCase() });
         continue;
       }
-      if ("+-*/^()%!".includes(ch)) {
-        tokens.push({ type: "op", value: ch });
-        i++;
-        continue;
-      }
+      if ("+-*/^()%!".includes(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
       throw new Error("Invalid character");
     }
 
     let pos = 0;
-    const peek = () => tokens[pos];
-    const consume = () => tokens[pos++];
-
-    function factorial(n) {
+    const peek = () => tokens[pos], consume = () => tokens[pos++];
+    function fact(n) {
       if (n < 0 || !Number.isInteger(n) || n > 170) throw new Error("Invalid factorial");
-      let r = 1;
-      for (let k = 2; k <= n; k++) r *= k;
-      return r;
+      let r = 1; for (let k = 2; k <= n; k++) r *= k; return r;
     }
-
     function parseExpr() {
-      let left = parseTerm();
+      let l = parseTerm();
       while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
-        const op = consume().value;
-        const right = parseTerm();
-        left = op === "+" ? left + right : left - right;
+        l = consume().value === "+" ? l + parseTerm() : l - parseTerm();
       }
-      return left;
+      return l;
     }
-
     function parseTerm() {
-      let left = parsePower();
+      let l = parsePower();
       while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/")) {
-        const op = consume().value;
-        const right = parsePower();
-        if (op === "/") {
-          if (right === 0) throw new Error("Cannot divide by zero");
-          left = left / right;
-        } else {
-          left = left * right;
-        }
+        const op = consume().value, r = parsePower();
+        if (op === "/") { if (r === 0) throw new Error("Cannot divide by zero"); l /= r; } else l *= r;
       }
-      return left;
+      return l;
     }
-
     function parsePower() {
-      let base = parseUnary();
-      if (peek() && peek().type === "op" && peek().value === "^") {
-        consume();
-        base = Math.pow(base, parsePower());
-      }
-      return base;
+      let b = parseUnary();
+      if (peek() && peek().type === "op" && peek().value === "^") { consume(); b = Math.pow(b, parsePower()); }
+      return b;
     }
-
     function parseUnary() {
       if (peek() && peek().type === "op" && (peek().value === "-" || peek().value === "+")) {
-        const op = consume().value;
-        const val = parseUnary();
-        return op === "-" ? -val : val;
+        return consume().value === "-" ? -parseUnary() : parseUnary();
       }
-      return parsePostfix();
-    }
-
-    function parsePostfix() {
-      let val = parsePrimary();
+      let v = parsePrimary();
       while (peek() && peek().type === "op" && (peek().value === "%" || peek().value === "!")) {
-        const op = consume().value;
-        val = op === "%" ? val / 100 : factorial(val);
+        v = consume().value === "%" ? v / 100 : fact(v);
       }
-      return val;
+      return v;
     }
-
     function parsePrimary() {
       const t = peek();
-      if (!t) throw new Error("Incomplete expression");
-      if (t.type === "num") {
-        consume();
-        return t.value;
-      }
+      if (!t) throw new Error("Incomplete");
+      if (t.type === "num") { consume(); return t.value; }
       if (t.type === "id") {
         consume();
         if (t.value === "e") return Math.E;
-        if (peek() && peek().type === "op" && peek().value === "(") {
+        if (peek() && peek().value === "(") {
           consume();
-          const arg = parseExpr();
+          const a = parseExpr();
           if (!peek() || peek().value !== ")") throw new Error("Missing )");
           consume();
-          const rad = isDegree ? (arg * Math.PI) / 180 : arg;
+          const rad = isDegree ? (a * Math.PI) / 180 : a;
           if (t.value === "sin") return Math.sin(rad);
           if (t.value === "cos") return Math.cos(rad);
           if (t.value === "tan") return Math.tan(rad);
-          if (t.value === "asin") return isDegree ? (Math.asin(arg) * 180) / Math.PI : Math.asin(arg);
-          if (t.value === "acos") return isDegree ? (Math.acos(arg) * 180) / Math.PI : Math.acos(arg);
-          if (t.value === "atan") return isDegree ? (Math.atan(arg) * 180) / Math.PI : Math.atan(arg);
-          if (t.value === "sqrt") return Math.sqrt(arg);
-          if (t.value === "cbrt") return Math.cbrt(arg);
-          if (t.value === "abs") return Math.abs(arg);
-          if (t.value === "log") return Math.log10(arg);
-          if (t.value === "ln") return Math.log(arg);
+          if (t.value === "asin") return isDegree ? (Math.asin(a) * 180) / Math.PI : Math.asin(a);
+          if (t.value === "acos") return isDegree ? (Math.acos(a) * 180) / Math.PI : Math.acos(a);
+          if (t.value === "atan") return isDegree ? (Math.atan(a) * 180) / Math.PI : Math.atan(a);
+          if (t.value === "sqrt") return Math.sqrt(a);
+          if (t.value === "cbrt") return Math.cbrt(a);
+          if (t.value === "abs") return Math.abs(a);
+          if (t.value === "log") return Math.log10(a);
+          if (t.value === "ln") return Math.log(a);
         }
-        throw new Error("Unknown function");
+        throw new Error("Syntax error");
       }
       if (t.type === "op" && t.value === "(") {
         consume();
-        const val = parseExpr();
+        const v = parseExpr();
         if (!peek() || peek().value !== ")") throw new Error("Missing )");
         consume();
-        return val;
+        return v;
       }
       throw new Error("Syntax error");
     }
-
     const res = parseExpr();
-    if (pos < tokens.length || !Number.isFinite(res)) throw new Error("Syntax error");
+    if (!Number.isFinite(res)) throw new Error("Result undefined");
     return res;
   }
 
-  function formatNumber(num) {
-    const rounded = Math.round(num * 1e10) / 1e10;
-    const parts = String(rounded).split(".");
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return parts.join(".");
+  function fmt(n) {
+    const r = Math.round(n * 1e10) / 1e10;
+    const p = String(r).split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return p.join(".");
   }
 
   function updateDisplay() {
     errorBanner.hidden = true;
     mainDisplay.textContent = expression || "0";
-    if (!expression) {
-      livePreviewBadge.textContent = "";
-      return;
-    }
+    if (!expression) { livePreviewBadge.textContent = ""; return; }
     try {
-      const preview = evaluateExpression(expression);
-      livePreviewBadge.textContent =
-        preview !== null && String(preview) !== expression.replace(/,/g, "")
-          ? "= " + formatNumber(preview)
-          : "";
-    } catch {
-      livePreviewBadge.textContent = "";
-    }
+      const p = evaluateExpression(expression);
+      livePreviewBadge.textContent = p !== null && String(p) !== expression ? "= " + fmt(p) : "";
+    } catch { livePreviewBadge.textContent = ""; }
   }
 
-  function appendToken(token) {
-    const isOp = "+−×÷^%".includes(token);
+  function appendToken(tok) {
     if (justEvaluated) {
-      if (!isOp) expression = "";
+      if (!"+−×÷^%".includes(tok)) expression = "";
       justEvaluated = false;
     }
-    const last = expression.slice(-1);
-    if ("+−×÷^".includes(token) && "+−×÷^".includes(last)) {
-      expression = expression.slice(0, -1) + token;
-      updateDisplay();
-      return;
-    }
-    if (token === "." && /\.\d*$/.test(expression)) return;
-    expression += token;
+    expression += tok;
     updateDisplay();
   }
 
   function evaluateFinal() {
     if (!expression) return;
     try {
-      const val = evaluateExpression(expression);
-      if (val === null) return;
-      const formatted = formatNumber(val);
+      const v = evaluateExpression(expression);
+      const f = fmt(v);
       exprHistoryLabel.textContent = expression + " =";
-      tape.unshift({ expr: expression, result: formatted, time: "Just now", starred: false });
-      expression = formatted.replace(/,/g, "");
-      mainDisplay.textContent = formatted;
+      tape.unshift({ expr: expression, result: f, time: "Just now", starred: false });
+      expression = f.replace(/,/g, "");
+      mainDisplay.textContent = f;
       livePreviewBadge.textContent = "";
-      lastAnswer = val;
+      lastAnswer = v;
       justEvaluated = true;
-      renderTape();
+      renderSideTape();
     } catch (err) {
-      errorText.textContent = err.message || "Invalid expression";
+      errorText.textContent = err.message || "Error";
       errorBanner.hidden = false;
-      livePreviewBadge.textContent = "";
     }
   }
 
@@ -280,135 +227,69 @@
     mainDisplay.textContent = "0";
   }
 
-  function backspace() {
-    if (justEvaluated) return clearAll();
-    expression = expression.slice(0, -1);
-    updateDisplay();
-  }
-
-  function negateCurrent() {
-    if (!expression) expression = "-";
-    else expression = expression.startsWith("-") ? expression.slice(1) : "-" + expression;
-    updateDisplay();
-  }
-
-  function renderTape() {
-    const q = historySearch.value.trim().toLowerCase();
-    const filtered = tape
-      .map((item, idx) => ({ item, idx }))
-      .filter(({ item }) => {
-        if (showStarredOnly && !item.starred) return false;
-        if (q && !item.expr.toLowerCase().includes(q) && !item.result.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-    tapeCount.textContent = `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}`;
-    if (!filtered.length) {
-      tapeList.innerHTML = `<div class="tape-row">No matching history entries.</div>`;
+  function renderSideTape() {
+    if (!tape.length) {
+      sideTapeList.innerHTML = `<div class="tape-row">No calculations yet.</div>`;
       return;
     }
-
-    tapeList.innerHTML = filtered
-      .map(
-        ({ item, idx }) => `
-      <div class="tape-row" data-tape-idx="${idx}" tabindex="0" role="button">
-        <div class="tape-row-head">
-          <span class="tape-expr">${item.expr}</span>
-          <div>
-            <span>${item.time}</span>
-            <button type="button" class="star-btn ${item.starred ? "starred" : ""}" data-star-idx="${idx}" aria-label="Star entry">${item.starred ? "★" : "☆"}</button>
-          </div>
-        </div>
+    sideTapeList.innerHTML = tape.slice(0, 8).map((item, idx) => `
+      <div class="tape-row" data-idx="${idx}">
+        <div class="tape-row-head"><span class="tape-expr">${item.expr}</span><span>${item.time}</span></div>
         <div class="tape-result">= ${item.result}</div>
       </div>
-    `
-      )
-      .join("");
-
-    tapeList.querySelectorAll(".star-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const i = Number(btn.dataset.starIdx);
-        tape[i].starred = !tape[i].starred;
-        renderTape();
-      });
-    });
-
-    tapeList.querySelectorAll(".tape-row").forEach((row) => {
+    `).join("");
+    sideTapeList.querySelectorAll(".tape-row").forEach((row) => {
       row.addEventListener("click", () => {
-        const item = tape[Number(row.dataset.tapeIdx)];
+        const item = tape[Number(row.dataset.idx)];
+        if (!item) return;
         expression = item.result.replace(/,/g, "");
         exprHistoryLabel.textContent = item.expr + " =";
         justEvaluated = true;
         updateDisplay();
         mainDisplay.textContent = item.result;
-        showToast("Inserted " + item.result);
       });
     });
   }
 
-  document.querySelectorAll(".calc-key").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const action = btn.dataset.action;
-      const val = isSecondFn && btn.dataset.valAlt ? btn.dataset.valAlt : btn.dataset.val;
-      const fn = isSecondFn && btn.dataset.fnAlt ? btn.dataset.fnAlt : btn.dataset.fn;
-      if (action === "clear") clearAll();
-      else if (action === "backspace") backspace();
-      else if (action === "negate") negateCurrent();
-      else if (action === "equals") evaluateFinal();
+  document.querySelectorAll(".calc-key").forEach((b) => {
+    b.addEventListener("click", () => {
+      const a = b.dataset.action;
+      const val = isSecondFn && b.dataset.valAlt ? b.dataset.valAlt : b.dataset.val;
+      const fn = isSecondFn && b.dataset.fnAlt ? b.dataset.fnAlt : b.dataset.fn;
+      if (a === "clear") clearAll();
+      else if (a === "backspace") { expression = expression.slice(0, -1); updateDisplay(); }
+      else if (a === "negate") { expression = expression.startsWith("-") ? expression.slice(1) : "-" + expression; updateDisplay(); }
+      else if (a === "equals") evaluateFinal();
       else if (fn) appendToken(fn);
       else if (val !== undefined) appendToken(val);
     });
   });
 
-  document.querySelectorAll(".quick-mod").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      expression = (expression || String(lastAnswer)) + " " + btn.dataset.quick;
+  document.querySelectorAll(".quick-mod").forEach((b) => {
+    b.addEventListener("click", () => {
+      expression = (expression || String(lastAnswer)) + " " + b.dataset.quick;
       evaluateFinal();
     });
   });
 
-  document.querySelectorAll(".mem-key").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const op = btn.dataset.mem;
+  document.querySelectorAll(".mem-key").forEach((b) => {
+    b.addEventListener("click", () => {
+      const op = b.dataset.mem;
       let val = lastAnswer || 0;
-      try {
-        val = evaluateExpression(expression) ?? val;
-      } catch {}
+      try { val = evaluateExpression(expression) ?? val; } catch {}
       if (op === "mc") memoryValue = null;
       else if (op === "mr" && memoryValue !== null) appendToken(String(memoryValue));
       else if (op === "m+") memoryValue = (memoryValue ?? 0) + val;
       else if (op === "m-") memoryValue = (memoryValue ?? 0) - val;
-
       memoryChip.hidden = memoryValue === null;
-      if (memoryValue !== null) memoryChipText.textContent = "M: " + formatNumber(memoryValue);
+      if (memoryValue !== null) memoryChipText.textContent = "M: " + fmt(memoryValue);
     });
   });
 
-  memoryChipClear.addEventListener("click", () => {
-    memoryValue = null;
-    memoryChip.hidden = true;
-  });
-
+  memoryChipClear.addEventListener("click", () => { memoryValue = null; memoryChip.hidden = true; });
   ansChip.addEventListener("click", () => appendToken(String(lastAnswer)));
   errorClearBtn.addEventListener("click", clearAll);
-  clearTapeBtn.addEventListener("click", () => {
-    tape = [];
-    renderTape();
-  });
-
-  copyResultBtn.addEventListener("click", () => {
-    const text = mainDisplay.textContent || "0";
-    navigator.clipboard?.writeText(text).catch(() => {});
-    showToast("Copied " + text);
-  });
-
-  historySearch.addEventListener("input", renderTape);
-  filterStarredBtn.addEventListener("click", () => {
-    showStarredOnly = !showStarredOnly;
-    filterStarredBtn.classList.toggle("active", showStarredOnly);
-    renderTape();
-  });
+  clearTapeBtn.addEventListener("click", () => { tape = []; renderSideTape(); });
 
   secondFnBtn.addEventListener("click", () => {
     isSecondFn = !isSecondFn;
@@ -418,37 +299,178 @@
     });
   });
 
-  function setCalcMode(isSci) {
-    tabStandard.classList.toggle("active", !isSci);
-    tabScientific.classList.toggle("active", isSci);
-    sciDrawer.hidden = !isSci;
-    angleToggleBtn.hidden = !isSci;
-  }
-
-  tabStandard.addEventListener("click", () => setCalcMode(false));
-  tabScientific.addEventListener("click", () => setCalcMode(true));
-
+  tabStandard.addEventListener("click", () => {
+    tabStandard.classList.add("active"); tabScientific.classList.remove("active");
+    sciDrawer.hidden = true; angleToggleBtn.hidden = true;
+  });
+  tabScientific.addEventListener("click", () => {
+    tabScientific.classList.add("active"); tabStandard.classList.remove("active");
+    sciDrawer.hidden = false; angleToggleBtn.hidden = false;
+  });
   angleToggleBtn.addEventListener("click", () => {
-    isDegree = !isDegree;
-    angleToggleBtn.textContent = isDegree ? "DEG" : "RAD";
+    isDegree = !isDegree; angleToggleBtn.textContent = isDegree ? "DEG" : "RAD";
   });
 
   tabTape.addEventListener("click", () => {
-    tabTape.classList.add("active");
-    tabTools.classList.remove("active");
-    panelTape.hidden = false;
-    panelTools.hidden = true;
+    tabTape.classList.add("active"); tabTools.classList.remove("active");
+    panelTape.hidden = false; panelTools.hidden = true;
+  });
+  tabTools.addEventListener("click", () => {
+    tabTools.classList.add("active"); tabTape.classList.remove("active");
+    panelTools.hidden = false; panelTape.hidden = true;
   });
 
-  tabTools.addEventListener("click", () => {
-    tabTools.classList.add("active");
-    tabTape.classList.remove("active");
-    panelTools.hidden = false;
-    panelTape.hidden = true;
+  // Unit Converter Page
+  const UNITS = {
+    length: { label: "Length", items: { mm: { name: "Millimeter", factor: 0.001 }, cm: { name: "Centimeter", factor: 0.01 }, m: { name: "Meter", factor: 1 }, km: { name: "Kilometer", factor: 1000 }, mi: { name: "Mile", factor: 1609.344 } }, defaults: ["km", "mi"] },
+    mass: { label: "Mass", items: { g: { name: "Gram", factor: 0.001 }, kg: { name: "Kilogram", factor: 1 }, oz: { name: "Ounce", factor: 0.0283495 }, lb: { name: "Pound", factor: 0.453592 } }, defaults: ["kg", "lb"] },
+    temperature: { label: "Temperature", items: { c: { name: "Celsius" }, f: { name: "Fahrenheit" }, k: { name: "Kelvin" } }, defaults: ["c", "f"] },
+    data: { label: "Data", items: { kb: { name: "KB", factor: 1 / 1024 }, mb: { name: "MB", factor: 1 }, gb: { name: "GB", factor: 1024 }, tb: { name: "TB", factor: 1048576 } }, defaults: ["gb", "mb"] }
+  };
+  let activeCategory = "length";
+  const categoryBar = document.getElementById("categoryBar");
+  const fromUnitEl = document.getElementById("fromUnit");
+  const toUnitEl = document.getElementById("toUnit");
+  const fromValueEl = document.getElementById("fromValue");
+  const toValueEl = document.getElementById("toValue");
+  const formulaReadout = document.getElementById("formulaReadout");
+  const swapUnitsBtn = document.getElementById("swapUnitsBtn");
+  const matrixList = document.getElementById("matrixList");
+
+  function convertVal(val, from, to, cat) {
+    if (!Number.isFinite(val)) return 0;
+    if (cat === "temperature") {
+      let c = from === "f" ? (val - 32) * (5 / 9) : from === "k" ? val - 273.15 : val;
+      return to === "f" ? c * (9 / 5) + 32 : to === "k" ? c + 273.15 : c;
+    }
+    const items = UNITS[cat].items;
+    return (val * items[from].factor) / items[to].factor;
+  }
+
+  function renderCategories() {
+    categoryBar.innerHTML = Object.entries(UNITS).map(([k, c]) => `
+      <button type="button" data-cat="${k}" class="cat-btn ${k === activeCategory ? "active" : ""}">${c.label}</button>
+    `).join("");
+    categoryBar.querySelectorAll(".cat-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeCategory = b.dataset.cat;
+        populateSelects(); renderCategories(); updateConvForward();
+      });
+    });
+  }
+
+  function populateSelects() {
+    const cfg = UNITS[activeCategory];
+    const html = Object.entries(cfg.items).map(([k, u]) => `<option value="${k}">${u.name} (${k})</option>`).join("");
+    fromUnitEl.innerHTML = html; toUnitEl.innerHTML = html;
+    fromUnitEl.value = cfg.defaults[0]; toUnitEl.value = cfg.defaults[1];
+  }
+
+  function updateConvForward() {
+    const val = parseFloat(fromValueEl.value);
+    const from = fromUnitEl.value, to = toUnitEl.value;
+    toValueEl.value = Number.isFinite(val) ? String(Math.round(convertVal(val, from, to, activeCategory) * 1e6) / 1e6) : "";
+    formulaReadout.textContent = `1 ${from} = ${Math.round(convertVal(1, from, to, activeCategory) * 1e6) / 1e6} ${to}`;
+    matrixList.innerHTML = Object.entries(UNITS[activeCategory].items).map(([k, u]) => {
+      const v = Math.round(convertVal(Number.isFinite(val) ? val : 0, from, k, activeCategory) * 1e6) / 1e6;
+      return `<div class="matrix-row" data-copy="${v}"><span>${u.name}</span><strong class="tape-expr">${v}</strong></div>`;
+    }).join("");
+    matrixList.querySelectorAll(".matrix-row").forEach((r) => {
+      r.addEventListener("click", () => {
+        navigator.clipboard?.writeText(r.dataset.copy).catch(() => {});
+        showToast("Copied " + r.dataset.copy);
+      });
+    });
+  }
+
+  fromValueEl.addEventListener("input", updateConvForward);
+  fromUnitEl.addEventListener("change", updateConvForward);
+  toUnitEl.addEventListener("change", updateConvForward);
+  swapUnitsBtn.addEventListener("click", () => {
+    const t = fromUnitEl.value; fromUnitEl.value = toUnitEl.value; toUnitEl.value = t; updateConvForward();
+  });
+
+  // History Page
+  const historyList = document.getElementById("historyList");
+  const historySearch = document.getElementById("historySearch");
+  const filterStarredBtn = document.getElementById("filterStarredBtn");
+  const clearHistoryPageBtn = document.getElementById("clearHistoryPageBtn");
+  const statTotal = document.getElementById("statTotal");
+  const statStarred = document.getElementById("statStarred");
+  const statStarredSum = document.getElementById("statStarredSum");
+  let showStarredOnly = false;
+
+  function renderHistoryPage() {
+    const q = historySearch.value.trim().toLowerCase();
+    const filtered = tape.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+      if (showStarredOnly && !item.starred) return false;
+      if (q && !item.expr.toLowerCase().includes(q) && !item.result.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    statTotal.textContent = String(tape.length);
+    const starred = tape.filter((e) => e.starred);
+    statStarred.textContent = String(starred.length);
+    const sum = starred.reduce((a, e) => a + (parseFloat(String(e.result).replace(/,/g, "")) || 0), 0);
+    statStarredSum.textContent = String(Math.round(sum * 1e6) / 1e6);
+
+    if (!filtered.length) {
+      historyList.innerHTML = `<div class="tape-row">No matching history entries.</div>`;
+      return;
+    }
+    historyList.innerHTML = filtered.map(({ item, idx }) => `
+      <div class="tape-row" data-idx="${idx}">
+        <div class="tape-row-head">
+          <span class="tape-expr">${item.expr}</span>
+          <div>
+            <span>${item.time}</span>
+            <button type="button" class="star-btn ${item.starred ? "starred" : ""}" data-star="${idx}">${item.starred ? "★" : "☆"}</button>
+          </div>
+        </div>
+        <div class="tape-result">= ${item.result}</div>
+      </div>
+    `).join("");
+
+    historyList.querySelectorAll(".star-btn").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const i = Number(b.dataset.star);
+        tape[i].starred = !tape[i].starred;
+        renderHistoryPage(); renderSideTape();
+      });
+    });
+
+    historyList.querySelectorAll(".tape-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        const item = tape[Number(row.dataset.idx)];
+        if (!item) return;
+        expression = item.result.replace(/,/g, "");
+        exprHistoryLabel.textContent = item.expr + " =";
+        justEvaluated = true;
+        switchPage("calculator");
+        updateDisplay();
+        mainDisplay.textContent = item.result;
+      });
+    });
+  }
+
+  historySearch.addEventListener("input", renderHistoryPage);
+  filterStarredBtn.addEventListener("click", () => {
+    showStarredOnly = !showStarredOnly;
+    filterStarredBtn.classList.toggle("active", showStarredOnly);
+    renderHistoryPage();
+  });
+  clearHistoryPageBtn.addEventListener("click", () => {
+    tape = []; renderHistoryPage(); renderSideTape();
+  });
+
+  copyActiveBtn.addEventListener("click", () => {
+    const val = activePage === "converter" ? (toValueEl.value || "0") : (mainDisplay.textContent || "0");
+    navigator.clipboard?.writeText(val).catch(() => {});
+    showToast("Copied " + val);
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (activePage !== "calculator" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const k = e.key;
     if (/^[0-9.]$/.test(k)) { e.preventDefault(); appendToken(k); }
@@ -459,13 +481,15 @@
     else if (k === "%") { e.preventDefault(); appendToken("%"); }
     else if (k === "(" || k === ")") { e.preventDefault(); appendToken(k); }
     else if (k === "Enter" || k === "=") { e.preventDefault(); evaluateFinal(); }
-    else if (k === "Backspace") { e.preventDefault(); backspace(); }
+    else if (k === "Backspace") { e.preventDefault(); expression = expression.slice(0, -1); updateDisplay(); }
     else if (k === "Escape" || k === "Delete") { e.preventDefault(); clearAll(); }
-    else if (k.toLowerCase() === "c") { e.preventDefault(); copyResultBtn.click(); }
+    else if (k.toLowerCase() === "c") { e.preventDefault(); copyActiveBtn.click(); }
   });
 
-  setCalcMode(true);
-  renderTape();
+  renderSideTape();
+  populateSelects();
+  renderCategories();
+  updateConvForward();
   updateDisplay();
 })();
 
