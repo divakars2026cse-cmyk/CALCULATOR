@@ -13,7 +13,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Studio Header -->
+    <!-- Top Studio Header (PC Navigation + Mobile Title) -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -22,19 +22,33 @@
           </div>
           <div>
             <span class="brand-title">Precision Studio</span>
-            <span class="brand-sub">Arithmetic, scientific &amp; history log</span>
+            <span class="brand-sub">Arithmetic, scientific &amp; unit tools</span>
           </div>
         </div>
 
-        <button id="copyResultBtn" class="btn-icon" type="button" aria-label="Copy result" title="Copy result (C)">
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-pill active" data-page="calculator">
+            <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+            <span>Calculator</span>
+          </button>
+          <button type="button" class="nav-pill" data-page="converter">
+            <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
+            <span>Unit Converter</span>
+          </button>
+          <button type="button" class="nav-pill" data-page="history">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <span>History</span>
+          </button>
+        </nav>
+
+        <button id="copyActiveBtn" class="btn-icon" type="button" aria-label="Copy current result" title="Copy result (C)">
           <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Two-Column Workspace -->
-    <main class="workspace">
-      <!-- LEFT: Calculator Instrument -->
+    <!-- PAGE 1: CALCULATOR -->
+    <main id="page-calculator" class="workspace page-view">
       <section class="card calc-card" aria-label="Calculator">
         <div class="status-bar">
           <div class="status-left">
@@ -54,7 +68,6 @@
           </div>
         </div>
 
-        <!-- Display Well -->
         <div class="display-well">
           <div class="display-meta">
             <span id="exprHistoryLabel" class="expr-history">Ready</span>
@@ -67,7 +80,6 @@
           </div>
         </div>
 
-        <!-- Memory Row -->
         <div class="mem-grid">
           <button type="button" data-mem="mc" class="mem-key">MC</button>
           <button type="button" data-mem="mr" class="mem-key">MR</button>
@@ -75,7 +87,6 @@
           <button type="button" data-mem="m-" class="mem-key">M−</button>
         </div>
 
-        <!-- Advanced Scientific Panel -->
         <div id="sci-drawer" class="sci-panel">
           <div class="sci-header">
             <span class="sci-title">Advanced Scientific Panel</span>
@@ -102,7 +113,6 @@
           </div>
         </div>
 
-        <!-- Primary Arithmetic Keypad -->
         <div id="calcKeypad" class="keypad-grid">
           <button type="button" data-action="clear" data-key="Escape" class="calc-key key-fn key-clear">AC</button>
           <button type="button" data-action="negate" class="calc-key key-fn">±</button>
@@ -133,26 +143,17 @@
         </div>
       </section>
 
-      <!-- RIGHT: History Log & Quick Tools -->
-      <aside class="card side-card" aria-label="History log and quick tools">
+      <aside class="card side-card desktop-only-aside" aria-label="Quick history and modifiers">
         <div class="side-header">
-          <div class="tablist" role="tablist" aria-label="Workspace panels">
-            <button role="tab" id="tab-tape" aria-selected="true" type="button" class="tab-btn active">History Log</button>
+          <div class="tablist" role="tablist">
+            <button role="tab" id="tab-tape" aria-selected="true" type="button" class="tab-btn active">History Tape</button>
             <button role="tab" id="tab-tools" aria-selected="false" type="button" class="tab-btn">Quick Tools</button>
           </div>
-          <button id="clearTapeBtn" type="button" class="btn-secondary">Clear log</button>
+          <button id="clearTapeBtn" type="button" class="btn-secondary">Clear</button>
         </div>
 
         <div id="panel-tape" class="panel">
-          <div class="filter-row">
-            <input id="historySearch" type="search" placeholder="Filter history..." aria-label="Filter calculation history" class="search-input" />
-            <button id="filterStarredBtn" type="button" aria-pressed="false" class="btn-secondary">★ Starred</button>
-          </div>
-          <div class="tape-meta">
-            <span>Click any entry to reuse its result</span>
-            <span id="tapeCount">3 entries</span>
-          </div>
-          <div id="tapeList" class="tape-list"></div>
+          <div id="sideTapeList" class="tape-list"></div>
         </div>
 
         <div id="panel-tools" class="panel" hidden>
@@ -170,14 +171,107 @@
 
           <div class="shortcuts-box">
             <h2 class="section-label">Keyboard shortcuts</h2>
-            <div class="shortcut-row"><span>Evaluate equation</span><kbd>Enter</kbd></div>
+            <div class="shortcut-row"><span>Evaluate</span><kbd>Enter</kbd></div>
             <div class="shortcut-row"><span>Clear all</span><kbd>Esc</kbd></div>
-            <div class="shortcut-row"><span>Delete last digit</span><kbd>Backspace</kbd></div>
+            <div class="shortcut-row"><span>Backspace</span><kbd>Backspace</kbd></div>
             <div class="shortcut-row"><span>Copy result</span><kbd>C</kbd></div>
           </div>
         </div>
       </aside>
     </main>
+
+    <!-- PAGE 2: UNIT CONVERTER -->
+    <main id="page-converter" class="workspace page-view" hidden>
+      <section class="card calc-card" aria-label="Unit Converter">
+        <div class="status-bar">
+          <h1 class="page-title">Unit Converter</h1>
+          <span class="chip">Live bidirectional</span>
+        </div>
+
+        <div id="categoryBar" class="cat-bar" role="group" aria-label="Unit categories"></div>
+
+        <div class="display-well">
+          <div class="conv-head">
+            <label for="fromValue" class="conv-label">From</label>
+            <select id="fromUnit" class="unit-select" aria-label="Source unit"></select>
+          </div>
+          <input id="fromValue" type="number" step="any" value="10" class="conv-input" />
+        </div>
+
+        <div class="swap-row">
+          <span id="formulaReadout" class="live-preview">1 km = 0.621371 mi</span>
+          <button id="swapUnitsBtn" type="button" class="btn-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+            <span>Swap</span>
+          </button>
+        </div>
+
+        <div class="display-well">
+          <div class="conv-head">
+            <label for="toValue" class="conv-label">To</label>
+            <select id="toUnit" class="unit-select" aria-label="Target unit"></select>
+          </div>
+          <input id="toValue" type="number" step="any" class="conv-input conv-output" />
+        </div>
+      </section>
+
+      <aside class="card side-card" aria-label="All-Units Reference">
+        <h2 class="section-label">All-Units Reference</h2>
+        <p class="muted-sub">Click any row to copy its converted value</p>
+        <div id="matrixList" class="tape-list"></div>
+      </aside>
+    </main>
+
+    <!-- PAGE 3: HISTORY LOG -->
+    <main id="page-history" class="workspace page-view" hidden>
+      <section class="card calc-card" aria-label="History Log">
+        <div class="status-bar">
+          <h1 class="page-title">History Log</h1>
+          <button id="clearHistoryPageBtn" type="button" class="btn-secondary">Clear log</button>
+        </div>
+
+        <div class="filter-row">
+          <input id="historySearch" type="search" placeholder="Search equations, results, or notes..." aria-label="Search history" class="search-input" />
+          <button id="filterStarredBtn" type="button" aria-pressed="false" class="btn-secondary">★ Starred</button>
+        </div>
+
+        <div id="historyList" class="tape-list"></div>
+      </section>
+
+      <aside class="card side-card" aria-label="Session Summary">
+        <h2 class="section-label">Session Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span class="muted-sub">Total entries</span>
+            <strong id="statTotal" class="stat-num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted-sub">Starred</span>
+            <strong id="statStarred" class="stat-num">0</strong>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span class="muted-sub">Sum of starred results</span>
+          <strong id="statStarredSum" class="stat-num">0</strong>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Sticky Mobile Bottom Tab Bar -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" class="mobile-tab active" data-page="calculator">
+        <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+        <span>Calculator</span>
+      </button>
+      <button type="button" class="mobile-tab" data-page="converter">
+        <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
+        <span>Converter</span>
+      </button>
+      <button type="button" class="mobile-tab" data-page="history">
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        <span>History</span>
+      </button>
+    </nav>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
