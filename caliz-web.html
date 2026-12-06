@@ -1,0 +1,1204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14102b" />
+  <title>CALIZ Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+:root {
+  --surface: #faf8ff;
+  --surface-lowest: #ffffff;
+  --surface-low: #f3f2fe;
+  --surface-container: #ededf9;
+  --surface-high: #e8e7f3;
+  --on-surface: #1a1b23;
+  --on-surface-variant: #434655;
+  --outline-variant: #c4c5d7;
+  --primary: #0037b0;
+  --on-primary: #ffffff;
+  --secondary: #a73a00;
+  --on-secondary: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --font-headline: "Wix Madefor Display", system-ui, sans-serif;
+  --font-body: "Radio Canada Big", system-ui, sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: transparent; }
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-low);
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 12px 24px;
+}
+
+.topbar-inner {
+  max-width: 1024px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--primary); color: var(--on-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-title { display: block; font-family: var(--font-headline); font-size: 18px; font-weight: 700; }
+.brand-sub { display: block; font-size: 12px; color: var(--on-surface-variant); }
+
+.desktop-nav {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  gap: 4px;
+}
+
+.nav-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 9999px;
+  font-size: 13px; font-weight: 500; color: var(--on-surface-variant);
+}
+.nav-pill.active { background: var(--primary); color: var(--on-primary); }
+
+.btn-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--surface-lowest); border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant); display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-icon:hover { background: var(--surface-high); color: var(--on-surface); }
+
+/* Workspace */
+.workspace {
+  flex: 1;
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-title { font-family: var(--font-headline); font-size: 24px; font-weight: 700; }
+.status-bar, .side-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.status-left, .status-right { display: flex; align-items: center; gap: 8px; }
+
+.tablist {
+  display: inline-flex; padding: 4px; border-radius: 9999px;
+  background: var(--surface-container); border: 1px solid var(--outline-variant); gap: 4px;
+}
+.tab-btn { padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; color: var(--on-surface-variant); }
+.tab-btn.active { background: var(--primary); color: var(--on-primary); }
+
+.chip {
+  height: 28px; padding: 0 12px; border-radius: 9999px;
+  background: var(--surface-container); border: 1px solid var(--outline-variant);
+  font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip-primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.chip-memory { background: var(--surface-high); font-family: var(--font-mono); }
+.chip-close { width: 18px; height: 18px; border-radius: 9999px; font-size: 14px; }
+
+/* Display */
+.display-well {
+  background: var(--surface-lowest); border: 1px solid var(--outline-variant);
+  border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.display-meta { display: flex; justify-content: space-between; min-height: 22px; font-family: var(--font-mono); font-size: 14px; }
+.expr-history { color: var(--on-surface-variant); }
+.live-preview { color: var(--primary); font-weight: 600; font-family: var(--font-mono); font-size: 14px; }
+.main-display {
+  display: block; text-align: right; font-family: var(--font-mono);
+  font-size: 44px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-x: auto;
+}
+
+.error-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px; border-radius: 6px; background: var(--error-container); color: var(--on-error-container); font-size: 12px;
+}
+.error-reset { text-decoration: underline; font-weight: 600; }
+
+/* Keypads */
+.mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mem-key { padding: 6px; border-radius: 10px; background: var(--surface-container); border: 1px solid var(--outline-variant); font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+.mem-key:hover { background: var(--surface-high); color: var(--on-surface); }
+
+.sci-panel { background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sci-header { display: flex; align-items: center; justify-content: space-between; }
+.sci-title { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); }
+.btn-shift { padding: 2px 10px; border-radius: 6px; background: var(--surface-lowest); border: 1px solid var(--outline-variant); font-size: 12px; font-weight: 600; }
+.btn-shift.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.sci-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+.keypad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.calc-key {
+  padding: 14px 8px; border-radius: 12px; background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant); border-bottom-width: 2px;
+  font-family: var(--font-mono); font-size: 20px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 100ms ease-out, transform 100ms ease-out;
+}
+.sci-key { padding: 8px 4px; font-size: 13px; }
+.calc-key:hover { background: var(--surface-low); }
+.calc-key:active, .calc-key.key-pressed { transform: translateY(1px); background: var(--surface-high); border-color: var(--primary); }
+.key-fn { background: var(--surface-high); }
+.key-clear { color: var(--secondary); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+.key-op { background: var(--surface-container); color: var(--primary); }
+.key-equals { background: var(--secondary); color: var(--on-secondary); border-color: var(--secondary); }
+
+/* Lists, Converter & History */
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 12px; border-radius: 10px; background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant); font-size: 12px; font-weight: 600;
+}
+.btn-secondary.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.filter-row { display: flex; gap: 8px; }
+.search-input { flex: 1; padding: 8px 12px; border-radius: 10px; background: var(--surface-lowest); border: 1px solid var(--outline-variant); font-size: 14px; }
+.tape-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; }
+.tape-row { background: var(--surface-lowest); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.tape-row:hover { background: var(--surface-container); border-color: var(--primary); }
+.tape-row-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--on-surface-variant); }
+.tape-expr { font-family: var(--font-mono); font-size: 14px; }
+.tape-result { font-family: var(--font-mono); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.star-btn { font-size: 16px; color: var(--on-surface-variant); }
+.star-btn.starred { color: var(--secondary); }
+
+.section-label { font-size: 15px; font-weight: 600; }
+.muted-sub { font-size: 12px; color: var(--on-surface-variant); }
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.quick-mod { padding: 10px; border-radius: 10px; background: var(--surface-lowest); border: 1px solid var(--outline-variant); font-family: var(--font-mono); font-size: 14px; }
+.shortcuts-box { border-top: 1px solid var(--outline-variant); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.shortcut-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--on-surface-variant); }
+kbd { padding: 2px 8px; border-radius: 6px; background: var(--surface-lowest); border: 1px solid var(--outline-variant); font-family: var(--font-mono); font-size: 12px; }
+
+.cat-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.cat-btn { padding: 6px 12px; border-radius: 9999px; background: var(--surface-container); border: 1px solid var(--outline-variant); font-size: 12px; font-weight: 500; }
+.cat-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.conv-head { display: flex; justify-content: space-between; align-items: center; }
+.conv-label { font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+.unit-select { padding: 6px 10px; border-radius: 10px; background: var(--surface-container); border: 1px solid var(--outline-variant); font-size: 13px; font-weight: 600; }
+.conv-input { width: 100%; border: 0; background: transparent; text-align: right; font-family: var(--font-mono); font-size: 36px; font-weight: 600; outline: none; }
+.conv-output { color: var(--secondary); }
+.swap-row { display: flex; justify-content: space-between; align-items: center; }
+.matrix-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-lowest); border: 1px solid var(--outline-variant); cursor: pointer; }
+.matrix-row:hover { border-color: var(--primary); background: var(--surface-container); }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-box { background: var(--surface-lowest); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.stat-num { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+
+/* Mobile Navigation */
+.mobile-nav {
+  display: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--surface-low);
+  border-top: 1px solid var(--outline-variant);
+  padding: 6px 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mobile-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6px; border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--on-surface-variant);
+}
+.mobile-tab.active { background: var(--primary); color: var(--on-primary); }
+
+@media (max-width: 900px) {
+  .desktop-nav, .desktop-only-aside { display: none; }
+  .mobile-nav { display: grid; }
+  .workspace { grid-template-columns: 1fr; padding: 16px; }
+  .card { padding: 16px; }
+  .main-display { font-size: 32px; }
+}
+
+.toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+  padding: 8px 16px; border-radius: 9999px; background: var(--on-surface); color: var(--surface);
+  font-size: 12px; font-weight: 600; z-index: 30;
+}
+
+
+/* ===== CALIZ night theme + game feel ===== */
+:root{--surface:#14102b;--surface-lowest:#1d1840;--surface-low:#1a1538;--surface-container:#272152;--surface-high:#322b66;--on-surface:#f1ecff;--on-surface-variant:#a9a1cc;--outline-variant:#ffffff24;--primary:#b69cff;--on-primary:#1c1040;--secondary:#ff9f5a;--on-secondary:#2b1300;--error-container:#4a1d2b;--on-error-container:#ffb4ab}
+body{background:radial-gradient(70% 40% at 15% 0,#2f2368 0,transparent 70%),radial-gradient(60% 40% at 100% 100%,#4a2447 0,transparent 70%),var(--surface);background-attachment:fixed}
+select option{background:#272152;color:#f1ecff}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app-shell{position:relative;z-index:1}
+.topbar{background:#1a1538e6;backdrop-filter:blur(12px);padding-top:calc(env(safe-area-inset-top) + 12px)}
+.brand-mark{background:linear-gradient(135deg,var(--secondary),#ff6f91);color:#2b1300}
+.top-actions{display:flex;align-items:center;gap:8px}
+.xpline{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff14}
+.xpline u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.page-view{animation:flip .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+@keyframes flip{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(16px)}}
+.calc-card{perspective:900px}
+.display-well{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s;box-shadow:0 18px 40px #0006}
+.main-display.flash{animation:flash .45s}
+@keyframes flash{40%{transform:scale(1.07);color:var(--secondary);text-shadow:0 0 24px #ff9f5a99}}
+.calc-key{box-shadow:0 4px 0 #0b0820;border-bottom-width:1px;transition:transform .08s,box-shadow .08s,background .1s}
+.sci-key{box-shadow:0 3px 0 #0b0820}
+.calc-key:active,.calc-key.key-pressed{transform:translateY(4px);box-shadow:0 0 0 transparent;background:var(--surface-high);border-color:var(--primary)}
+.key-equals{box-shadow:0 4px 0 #a85a1c}.key-equals:hover{background:#ffb27a}
+.tape-row{transition:transform .2s,background .15s}.tape-row:hover{transform:translateX(5px)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.mobile-nav{padding-bottom:calc(env(safe-area-inset-bottom) + 6px);background:#1a1538f2;backdrop-filter:blur(14px)}
+.toast{bottom:calc(env(safe-area-inset-bottom) + 84px);box-shadow:0 8px 24px #0008}
+
+/* sign-in */
+#auth{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(70% 50% at 20% 0,#3a2a7a 0,transparent 70%),radial-gradient(60% 50% at 100% 100%,#5a2d4d 0,transparent 70%),var(--surface)}
+.auth-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:26px;background:#1d1840e6;border:1px solid var(--outline-variant);backdrop-filter:blur(12px);animation:flip .5s ease both}
+.auth-card h1{font:700 28px var(--font-headline)}.auth-card label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--on-surface-variant)}
+.auth-card input{padding:13px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--outline-variant);color:var(--on-surface);font-size:16px}
+.sub{color:var(--on-surface-variant);font-size:14px}.err{color:#ff8f8f;min-height:20px;font-size:13px}
+.logo{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--secondary),#ff6f91);color:#2b1300}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 18px;border-radius:14px;background:var(--secondary);color:#2b1300;font-weight:600;box-shadow:0 4px 0 #b8631f;transition:transform .1s,box-shadow .1s}
+.btn.ghost{background:var(--surface-container);color:var(--on-surface);box-shadow:0 4px 0 #0e0a24}
+.btn:active{transform:translateY(4px);box-shadow:none}.btn:disabled{opacity:.6}
+.link{color:var(--secondary);font-weight:600}
+
+/* level up */
+.lvlup{position:fixed;left:50%;top:40%;z-index:80;display:grid;place-items:center;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),#ff6f91);color:#2b1300;box-shadow:0 0 80px #ff9f5aaa;animation:pop 2.6s cubic-bezier(.2,.9,.3,1.2) both;pointer-events:none}
+.lvlup small{font:600 14px var(--font-body);margin-bottom:-18px}.lvlup b{font:700 84px var(--font-headline)}
+@keyframes pop{0%{transform:scale(0) rotateY(180deg)}25%{transform:scale(1.1) rotateY(0)}80%{transform:scale(1)}100%{transform:scale(.6) translateY(-80px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <section id="auth">
+    <form id="authForm" class="auth-card" novalidate>
+      <div class="logo"><span class="material-symbols-outlined">calculate</span></div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="sub" id="authSub">Sign in to keep your level and settings.</p>
+      <label id="nameWrap" hidden>Name<input id="aName" autocomplete="name" placeholder="Maya Lin"></label>
+      <label>Email<input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label>Password<input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters" required></label>
+      <p id="authErr" class="err" role="alert"></p>
+      <button type="button" class="link" id="forgot" style="align-self:flex-end;margin-top:-8px">Forgot password?</button>
+      <button class="btn" id="authBtn" type="submit">Sign in</button>
+      <button class="btn ghost" id="googleBtn" type="button"><span class="material-symbols-outlined">account_circle</span>Continue with Google</button>
+      <button class="btn ghost" id="guestBtn" type="button">Continue as guest</button>
+      <p class="sub" style="text-align:center"><span id="authSwitchText">New to CALIZ?</span> <button type="button" class="link" id="authSwitch">Create an account</button></p>
+    </form>
+  </section>
+  <div class="app-shell" id="app" hidden>
+    <!-- Top Studio Header (PC Navigation + Mobile Title) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="material-symbols-outlined">calculate</span>
+          </div>
+          <div>
+            <span class="brand-title">Precision Studio</span>
+            <span class="brand-sub">Arithmetic, scientific &amp; unit tools</span>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-pill active" data-page="calculator">
+            <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+            <span>Calculator</span>
+          </button>
+          <button type="button" class="nav-pill" data-page="converter">
+            <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
+            <span>Unit Converter</span>
+          </button>
+          <button type="button" class="nav-pill" data-page="history">
+            <span class="material-symbols-outlined" aria-hidden="true">history</span>
+            <span>History</span>
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <span id="lvlChip" class="chip chip-primary" title="Your level">Lv 1</span>
+          <button id="sndBtn" class="btn-icon" type="button" aria-label="Toggle sound effects" title="Sound effects"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span></button>
+          <button id="copyActiveBtn" class="btn-icon" type="button" aria-label="Copy current result" title="Copy result (C)"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button>
+          <button id="signOut" class="btn-icon" type="button" aria-label="Sign out" title="Sign out"><span class="material-symbols-outlined" aria-hidden="true">logout</span></button>
+        </div>
+      </div>
+      <div class="xpline"><u id="xpBar"></u></div>
+    </header>
+
+    <!-- PAGE 1: CALCULATOR -->
+    <main id="page-calculator" class="workspace page-view">
+      <section class="card calc-card" aria-label="Calculator">
+        <div class="status-bar">
+          <div class="status-left">
+            <div class="tablist" role="tablist" aria-label="Calculator modes">
+              <button role="tab" id="tab-standard" aria-selected="false" type="button" class="tab-btn">Standard</button>
+              <button role="tab" id="tab-scientific" aria-selected="true" type="button" class="tab-btn active">Scientific</button>
+            </div>
+            <button id="angleToggleBtn" type="button" class="chip chip-primary" aria-pressed="true">DEG</button>
+          </div>
+
+          <div class="status-right">
+            <span id="memoryChip" class="chip chip-memory" hidden>
+              <span id="memoryChipText">M: 0</span>
+              <button id="memoryChipClear" type="button" aria-label="Clear memory" class="chip-close">×</button>
+            </span>
+            <button id="ansChip" type="button" class="chip" title="Insert last answer">Ans</button>
+          </div>
+        </div>
+
+        <div class="display-well">
+          <div class="display-meta">
+            <span id="exprHistoryLabel" class="expr-history">Ready</span>
+            <span id="livePreviewBadge" class="live-preview" aria-live="polite"></span>
+          </div>
+          <output id="mainDisplay" class="main-display">0</output>
+          <div id="errorBanner" class="error-banner" hidden>
+            <span id="errorText">Cannot divide by zero</span>
+            <button id="errorClearBtn" type="button" class="error-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="mem-grid">
+          <button type="button" data-mem="mc" class="mem-key">MC</button>
+          <button type="button" data-mem="mr" class="mem-key">MR</button>
+          <button type="button" data-mem="m+" class="mem-key">M+</button>
+          <button type="button" data-mem="m-" class="mem-key">M−</button>
+        </div>
+
+        <div id="sci-drawer" class="sci-panel">
+          <div class="sci-header">
+            <span class="sci-title">Advanced Scientific Panel</span>
+            <button id="secondFnBtn" type="button" aria-pressed="false" class="btn-shift">2nd</button>
+          </div>
+          <div class="sci-grid">
+            <button type="button" data-fn="sin(" data-fn-alt="asin(" data-label="sin" data-label-alt="sin⁻¹" class="calc-key sci-key sci-shift">sin</button>
+            <button type="button" data-fn="cos(" data-fn-alt="acos(" data-label="cos" data-label-alt="cos⁻¹" class="calc-key sci-key sci-shift">cos</button>
+            <button type="button" data-fn="tan(" data-fn-alt="atan(" data-label="tan" data-label-alt="tan⁻¹" class="calc-key sci-key sci-shift">tan</button>
+            <button type="button" data-fn="sqrt(" data-fn-alt="cbrt(" data-label="√" data-label-alt="∛" class="calc-key sci-key sci-shift">√</button>
+            <button type="button" data-val="^2" data-val-alt="^3" data-label="x²" data-label-alt="x³" class="calc-key sci-key sci-shift">x²</button>
+
+            <button type="button" data-val="^" class="calc-key sci-key">xʸ</button>
+            <button type="button" data-fn="10^(" class="calc-key sci-key">10ˣ</button>
+            <button type="button" data-fn="log(" class="calc-key sci-key">log</button>
+            <button type="button" data-fn="ln(" class="calc-key sci-key">ln</button>
+            <button type="button" data-fn="e^(" class="calc-key sci-key">eˣ</button>
+
+            <button type="button" data-val="(" class="calc-key sci-key">(</button>
+            <button type="button" data-val=")" class="calc-key sci-key">)</button>
+            <button type="button" data-fn="abs(" class="calc-key sci-key">|x|</button>
+            <button type="button" data-val="!" class="calc-key sci-key">n!</button>
+            <button type="button" data-val="π" class="calc-key sci-key">π</button>
+          </div>
+        </div>
+
+        <div id="calcKeypad" class="keypad-grid">
+          <button type="button" data-action="clear" data-key="Escape" class="calc-key key-fn key-clear">AC</button>
+          <button type="button" data-action="negate" class="calc-key key-fn">±</button>
+          <button type="button" data-val="%" data-key="%" class="calc-key key-fn">%</button>
+          <button type="button" data-val="÷" data-key="/" class="calc-key key-op">÷</button>
+
+          <button type="button" data-val="7" data-key="7" class="calc-key">7</button>
+          <button type="button" data-val="8" data-key="8" class="calc-key">8</button>
+          <button type="button" data-val="9" data-key="9" class="calc-key">9</button>
+          <button type="button" data-val="×" data-key="*" class="calc-key key-op">×</button>
+
+          <button type="button" data-val="4" data-key="4" class="calc-key">4</button>
+          <button type="button" data-val="5" data-key="5" class="calc-key">5</button>
+          <button type="button" data-val="6" data-key="6" class="calc-key">6</button>
+          <button type="button" data-val="−" data-key="-" class="calc-key key-op">−</button>
+
+          <button type="button" data-val="1" data-key="1" class="calc-key">1</button>
+          <button type="button" data-val="2" data-key="2" class="calc-key">2</button>
+          <button type="button" data-val="3" data-key="3" class="calc-key">3</button>
+          <button type="button" data-val="+" data-key="+" class="calc-key key-op">+</button>
+
+          <button type="button" data-val="0" data-key="0" class="calc-key">0</button>
+          <button type="button" data-val="." data-key="." class="calc-key">.</button>
+          <button type="button" data-action="backspace" data-key="Backspace" aria-label="Backspace" class="calc-key">
+            <span class="material-symbols-outlined" aria-hidden="true">backspace</span>
+          </button>
+          <button type="button" data-action="equals" data-key="Enter" aria-label="Equals" class="calc-key key-equals">=</button>
+        </div>
+      </section>
+
+      <aside class="card side-card desktop-only-aside" aria-label="Quick history and modifiers">
+        <div class="side-header">
+          <div class="tablist" role="tablist">
+            <button role="tab" id="tab-tape" aria-selected="true" type="button" class="tab-btn active">History Tape</button>
+            <button role="tab" id="tab-tools" aria-selected="false" type="button" class="tab-btn">Quick Tools</button>
+          </div>
+          <button id="clearTapeBtn" type="button" class="btn-secondary">Clear</button>
+        </div>
+
+        <div id="panel-tape" class="panel">
+          <div id="sideTapeList" class="tape-list"></div>
+        </div>
+
+        <div id="panel-tools" class="panel" hidden>
+          <div>
+            <h2 class="section-label">Quick modifiers</h2>
+            <div class="quick-grid">
+              <button type="button" data-quick="× 1.1" class="quick-mod">+10%</button>
+              <button type="button" data-quick="× 1.15" class="quick-mod">+15%</button>
+              <button type="button" data-quick="× 1.2" class="quick-mod">+20%</button>
+              <button type="button" data-quick="÷ 2" class="quick-mod">÷ 2</button>
+              <button type="button" data-quick="÷ 3" class="quick-mod">÷ 3</button>
+              <button type="button" data-quick="÷ 4" class="quick-mod">÷ 4</button>
+            </div>
+          </div>
+
+          <div class="shortcuts-box">
+            <h2 class="section-label">Keyboard shortcuts</h2>
+            <div class="shortcut-row"><span>Evaluate</span><kbd>Enter</kbd></div>
+            <div class="shortcut-row"><span>Clear all</span><kbd>Esc</kbd></div>
+            <div class="shortcut-row"><span>Backspace</span><kbd>Backspace</kbd></div>
+            <div class="shortcut-row"><span>Copy result</span><kbd>C</kbd></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PAGE 2: UNIT CONVERTER -->
+    <main id="page-converter" class="workspace page-view" hidden>
+      <section class="card calc-card" aria-label="Unit Converter">
+        <div class="status-bar">
+          <h1 class="page-title">Unit Converter</h1>
+          <span class="chip">Live bidirectional</span>
+        </div>
+
+        <div id="categoryBar" class="cat-bar" role="group" aria-label="Unit categories"></div>
+
+        <div class="display-well">
+          <div class="conv-head">
+            <label for="fromValue" class="conv-label">From</label>
+            <select id="fromUnit" class="unit-select" aria-label="Source unit"></select>
+          </div>
+          <input id="fromValue" type="number" step="any" value="10" class="conv-input" />
+        </div>
+
+        <div class="swap-row">
+          <span id="formulaReadout" class="live-preview">1 km = 0.621371 mi</span>
+          <button id="swapUnitsBtn" type="button" class="btn-secondary">
+            <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+            <span>Swap</span>
+          </button>
+        </div>
+
+        <div class="display-well">
+          <div class="conv-head">
+            <label for="toValue" class="conv-label">To</label>
+            <select id="toUnit" class="unit-select" aria-label="Target unit"></select>
+          </div>
+          <input id="toValue" type="number" step="any" class="conv-input conv-output" />
+        </div>
+      </section>
+
+      <aside class="card side-card" aria-label="All-Units Reference">
+        <h2 class="section-label">All-Units Reference</h2>
+        <p class="muted-sub">Click any row to copy its converted value</p>
+        <div id="matrixList" class="tape-list"></div>
+      </aside>
+    </main>
+
+    <!-- PAGE 3: HISTORY LOG -->
+    <main id="page-history" class="workspace page-view" hidden>
+      <section class="card calc-card" aria-label="History Log">
+        <div class="status-bar">
+          <h1 class="page-title">History Log</h1>
+          <button id="clearHistoryPageBtn" type="button" class="btn-secondary">Clear log</button>
+        </div>
+
+        <div class="filter-row">
+          <input id="historySearch" type="search" placeholder="Search equations, results, or notes..." aria-label="Search history" class="search-input" />
+          <button id="filterStarredBtn" type="button" aria-pressed="false" class="btn-secondary">★ Starred</button>
+        </div>
+
+        <div id="historyList" class="tape-list"></div>
+      </section>
+
+      <aside class="card side-card" aria-label="Session Summary">
+        <h2 class="section-label">Session Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span class="muted-sub">Total entries</span>
+            <strong id="statTotal" class="stat-num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="muted-sub">Starred</span>
+            <strong id="statStarred" class="stat-num">0</strong>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span class="muted-sub">Sum of starred results</span>
+          <strong id="statStarredSum" class="stat-num">0</strong>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Sticky Mobile Bottom Tab Bar -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" class="mobile-tab active" data-page="calculator">
+        <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+        <span>Calculator</span>
+      </button>
+      <button type="button" class="mobile-tab" data-page="converter">
+        <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
+        <span>Converter</span>
+      </button>
+      <button type="button" class="mobile-tab" data-page="history">
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        <span>History</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+(function () {
+  // Navigation between Calculator, Unit Converter, and History pages (PC + Mobile)
+  const pages = {
+    calculator: document.getElementById("page-calculator"),
+    converter: document.getElementById("page-converter"),
+    history: document.getElementById("page-history")
+  };
+  let activePage = "calculator";
+
+  function switchPage(name) {
+    activePage = name;
+    Object.entries(pages).forEach(([k, el]) => { el.hidden = k !== name; });
+    document.querySelectorAll(".nav-pill, .mobile-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.page === name);
+    });
+    if (name === "history") renderHistoryPage();
+  }
+
+  document.querySelectorAll(".nav-pill, .mobile-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchPage(btn.dataset.page));
+  });
+
+  // Shared Toast
+  const toastEl = document.getElementById("toast");
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { toastEl.hidden = true; }, 1800);
+  }
+
+  // Calculator State & Elements
+  const mainDisplay = document.getElementById("mainDisplay");
+  const exprHistoryLabel = document.getElementById("exprHistoryLabel");
+  const livePreviewBadge = document.getElementById("livePreviewBadge");
+  const errorBanner = document.getElementById("errorBanner");
+  const errorText = document.getElementById("errorText");
+  const errorClearBtn = document.getElementById("errorClearBtn");
+  const sideTapeList = document.getElementById("sideTapeList");
+  const clearTapeBtn = document.getElementById("clearTapeBtn");
+  const copyActiveBtn = document.getElementById("copyActiveBtn");
+  const ansChip = document.getElementById("ansChip");
+  const memoryChip = document.getElementById("memoryChip");
+  const memoryChipText = document.getElementById("memoryChipText");
+  const memoryChipClear = document.getElementById("memoryChipClear");
+  const angleToggleBtn = document.getElementById("angleToggleBtn");
+  const sciDrawer = document.getElementById("sci-drawer");
+  const tabStandard = document.getElementById("tab-standard");
+  const tabScientific = document.getElementById("tab-scientific");
+  const tabTape = document.getElementById("tab-tape");
+  const tabTools = document.getElementById("tab-tools");
+  const panelTape = document.getElementById("panel-tape");
+  const panelTools = document.getElementById("panel-tools");
+  const secondFnBtn = document.getElementById("secondFnBtn");
+
+  let expression = "";
+  let lastAnswer = 260.4;
+  let memoryValue = null;
+  let isDegree = true;
+  let justEvaluated = false;
+  let isSecondFn = false;
+
+  let tape = [
+    { expr: "240 × 1.085", result: "260.4", time: "2m ago", starred: true },
+    { expr: "1,450 − 320", result: "1,130", time: "14m ago", starred: false },
+    { expr: "4,800 ÷ 12", result: "400", time: "1h ago", starred: true }
+  ];
+
+  // Safe recursive-descent math parser
+  function evaluateExpression(rawExpr) {
+    if (!rawExpr || !rawExpr.trim()) return null;
+    let s = rawExpr.replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, String(Math.PI));
+    while (/[+\-*/^(]$/.test(s)) s = s.slice(0, -1);
+    if (!s) return null;
+    let open = (s.match(/\(/g) || []).length, close = (s.match(/\)/g) || []).length;
+    while (open > close) { s += ")"; close++; }
+
+    const tokens = [];
+    for (let i = 0; i < s.length;) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9.]/.test(ch)) {
+        let n = "";
+        while (i < s.length && /[0-9.]/.test(s[i])) n += s[i++];
+        tokens.push({ type: "num", value: parseFloat(n) });
+        continue;
+      }
+      if (/[a-zA-Z]/.test(ch)) {
+        let id = "";
+        while (i < s.length && /[a-zA-Z]/.test(s[i])) id += s[i++];
+        tokens.push({ type: "id", value: id.toLowerCase() });
+        continue;
+      }
+      if ("+-*/^()%!".includes(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
+      throw new Error("Invalid character");
+    }
+
+    let pos = 0;
+    const peek = () => tokens[pos], consume = () => tokens[pos++];
+    function fact(n) {
+      if (n < 0 || !Number.isInteger(n) || n > 170) throw new Error("Invalid factorial");
+      let r = 1; for (let k = 2; k <= n; k++) r *= k; return r;
+    }
+    function parseExpr() {
+      let l = parseTerm();
+      while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+        l = consume().value === "+" ? l + parseTerm() : l - parseTerm();
+      }
+      return l;
+    }
+    function parseTerm() {
+      let l = parsePower();
+      while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/")) {
+        const op = consume().value, r = parsePower();
+        if (op === "/") { if (r === 0) throw new Error("Cannot divide by zero"); l /= r; } else l *= r;
+      }
+      return l;
+    }
+    function parsePower() {
+      let b = parseUnary();
+      if (peek() && peek().type === "op" && peek().value === "^") { consume(); b = Math.pow(b, parsePower()); }
+      return b;
+    }
+    function parseUnary() {
+      if (peek() && peek().type === "op" && (peek().value === "-" || peek().value === "+")) {
+        return consume().value === "-" ? -parseUnary() : parseUnary();
+      }
+      let v = parsePrimary();
+      while (peek() && peek().type === "op" && (peek().value === "%" || peek().value === "!")) {
+        v = consume().value === "%" ? v / 100 : fact(v);
+      }
+      return v;
+    }
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error("Incomplete");
+      if (t.type === "num") { consume(); return t.value; }
+      if (t.type === "id") {
+        consume();
+        if (t.value === "e") return Math.E;
+        if (peek() && peek().value === "(") {
+          consume();
+          const a = parseExpr();
+          if (!peek() || peek().value !== ")") throw new Error("Missing )");
+          consume();
+          const rad = isDegree ? (a * Math.PI) / 180 : a;
+          if (t.value === "sin") return Math.sin(rad);
+          if (t.value === "cos") return Math.cos(rad);
+          if (t.value === "tan") return Math.tan(rad);
+          if (t.value === "asin") return isDegree ? (Math.asin(a) * 180) / Math.PI : Math.asin(a);
+          if (t.value === "acos") return isDegree ? (Math.acos(a) * 180) / Math.PI : Math.acos(a);
+          if (t.value === "atan") return isDegree ? (Math.atan(a) * 180) / Math.PI : Math.atan(a);
+          if (t.value === "sqrt") return Math.sqrt(a);
+          if (t.value === "cbrt") return Math.cbrt(a);
+          if (t.value === "abs") return Math.abs(a);
+          if (t.value === "log") return Math.log10(a);
+          if (t.value === "ln") return Math.log(a);
+        }
+        throw new Error("Syntax error");
+      }
+      if (t.type === "op" && t.value === "(") {
+        consume();
+        const v = parseExpr();
+        if (!peek() || peek().value !== ")") throw new Error("Missing )");
+        consume();
+        return v;
+      }
+      throw new Error("Syntax error");
+    }
+    const res = parseExpr();
+    if (!Number.isFinite(res)) throw new Error("Result undefined");
+    return res;
+  }
+
+  function fmt(n) {
+    const r = Math.round(n * 1e10) / 1e10;
+    const p = String(r).split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return p.join(".");
+  }
+
+  function updateDisplay() {
+    errorBanner.hidden = true;
+    mainDisplay.textContent = expression || "0";
+    if (!expression) { livePreviewBadge.textContent = ""; return; }
+    try {
+      const p = evaluateExpression(expression);
+      livePreviewBadge.textContent = p !== null && String(p) !== expression ? "= " + fmt(p) : "";
+    } catch { livePreviewBadge.textContent = ""; }
+  }
+
+  function appendToken(tok) {
+    if (justEvaluated) {
+      if (!"+−×÷^%".includes(tok)) expression = "";
+      justEvaluated = false;
+    }
+    expression += tok;
+    updateDisplay();
+  }
+
+  function evaluateFinal() {
+    if (!expression) return;
+    try {
+      const v = evaluateExpression(expression);
+      const f = fmt(v);
+      exprHistoryLabel.textContent = expression + " =";
+      tape.unshift({ expr: expression, result: f, time: "Just now", starred: false });
+      expression = f.replace(/,/g, "");
+      mainDisplay.textContent = f;
+      livePreviewBadge.textContent = "";
+      lastAnswer = v;
+      justEvaluated = true;
+      renderSideTape();
+    } catch (err) {
+      errorText.textContent = err.message || "Error";
+      errorBanner.hidden = false;
+    }
+  }
+
+  function clearAll() {
+    expression = "";
+    exprHistoryLabel.textContent = "Ready";
+    livePreviewBadge.textContent = "";
+    errorBanner.hidden = true;
+    justEvaluated = false;
+    mainDisplay.textContent = "0";
+  }
+
+  function renderSideTape() {
+    if (!tape.length) {
+      sideTapeList.innerHTML = `<div class="tape-row">No calculations yet.</div>`;
+      return;
+    }
+    sideTapeList.innerHTML = tape.slice(0, 8).map((item, idx) => `
+      <div class="tape-row" data-idx="${idx}">
+        <div class="tape-row-head"><span class="tape-expr">${item.expr}</span><span>${item.time}</span></div>
+        <div class="tape-result">= ${item.result}</div>
+      </div>
+    `).join("");
+    sideTapeList.querySelectorAll(".tape-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        const item = tape[Number(row.dataset.idx)];
+        if (!item) return;
+        expression = item.result.replace(/,/g, "");
+        exprHistoryLabel.textContent = item.expr + " =";
+        justEvaluated = true;
+        updateDisplay();
+        mainDisplay.textContent = item.result;
+      });
+    });
+  }
+
+  document.querySelectorAll(".calc-key").forEach((b) => {
+    b.addEventListener("click", () => {
+      const a = b.dataset.action;
+      const val = isSecondFn && b.dataset.valAlt ? b.dataset.valAlt : b.dataset.val;
+      const fn = isSecondFn && b.dataset.fnAlt ? b.dataset.fnAlt : b.dataset.fn;
+      if (a === "clear") clearAll();
+      else if (a === "backspace") { expression = expression.slice(0, -1); updateDisplay(); }
+      else if (a === "negate") { expression = expression.startsWith("-") ? expression.slice(1) : "-" + expression; updateDisplay(); }
+      else if (a === "equals") evaluateFinal();
+      else if (fn) appendToken(fn);
+      else if (val !== undefined) appendToken(val);
+    });
+  });
+
+  document.querySelectorAll(".quick-mod").forEach((b) => {
+    b.addEventListener("click", () => {
+      expression = (expression || String(lastAnswer)) + " " + b.dataset.quick;
+      evaluateFinal();
+    });
+  });
+
+  document.querySelectorAll(".mem-key").forEach((b) => {
+    b.addEventListener("click", () => {
+      const op = b.dataset.mem;
+      let val = lastAnswer || 0;
+      try { val = evaluateExpression(expression) ?? val; } catch {}
+      if (op === "mc") memoryValue = null;
+      else if (op === "mr" && memoryValue !== null) appendToken(String(memoryValue));
+      else if (op === "m+") memoryValue = (memoryValue ?? 0) + val;
+      else if (op === "m-") memoryValue = (memoryValue ?? 0) - val;
+      memoryChip.hidden = memoryValue === null;
+      if (memoryValue !== null) memoryChipText.textContent = "M: " + fmt(memoryValue);
+    });
+  });
+
+  memoryChipClear.addEventListener("click", () => { memoryValue = null; memoryChip.hidden = true; });
+  ansChip.addEventListener("click", () => appendToken(String(lastAnswer)));
+  errorClearBtn.addEventListener("click", clearAll);
+  clearTapeBtn.addEventListener("click", () => { tape = []; renderSideTape(); });
+
+  secondFnBtn.addEventListener("click", () => {
+    isSecondFn = !isSecondFn;
+    secondFnBtn.classList.toggle("active", isSecondFn);
+    document.querySelectorAll(".sci-shift").forEach((b) => {
+      b.textContent = isSecondFn ? b.dataset.labelAlt : b.dataset.label;
+    });
+  });
+
+  tabStandard.addEventListener("click", () => {
+    tabStandard.classList.add("active"); tabScientific.classList.remove("active");
+    sciDrawer.hidden = true; angleToggleBtn.hidden = true;
+  });
+  tabScientific.addEventListener("click", () => {
+    tabScientific.classList.add("active"); tabStandard.classList.remove("active");
+    sciDrawer.hidden = false; angleToggleBtn.hidden = false;
+  });
+  angleToggleBtn.addEventListener("click", () => {
+    isDegree = !isDegree; angleToggleBtn.textContent = isDegree ? "DEG" : "RAD";
+  });
+
+  tabTape.addEventListener("click", () => {
+    tabTape.classList.add("active"); tabTools.classList.remove("active");
+    panelTape.hidden = false; panelTools.hidden = true;
+  });
+  tabTools.addEventListener("click", () => {
+    tabTools.classList.add("active"); tabTape.classList.remove("active");
+    panelTools.hidden = false; panelTape.hidden = true;
+  });
+
+  // Unit Converter Page
+  const UNITS = {
+    length: { label: "Length", items: { mm: { name: "Millimeter", factor: 0.001 }, cm: { name: "Centimeter", factor: 0.01 }, m: { name: "Meter", factor: 1 }, km: { name: "Kilometer", factor: 1000 }, mi: { name: "Mile", factor: 1609.344 } }, defaults: ["km", "mi"] },
+    mass: { label: "Mass", items: { g: { name: "Gram", factor: 0.001 }, kg: { name: "Kilogram", factor: 1 }, oz: { name: "Ounce", factor: 0.0283495 }, lb: { name: "Pound", factor: 0.453592 } }, defaults: ["kg", "lb"] },
+    temperature: { label: "Temperature", items: { c: { name: "Celsius" }, f: { name: "Fahrenheit" }, k: { name: "Kelvin" } }, defaults: ["c", "f"] },
+    data: { label: "Data", items: { kb: { name: "KB", factor: 1 / 1024 }, mb: { name: "MB", factor: 1 }, gb: { name: "GB", factor: 1024 }, tb: { name: "TB", factor: 1048576 } }, defaults: ["gb", "mb"] }
+  };
+  let activeCategory = "length";
+  const categoryBar = document.getElementById("categoryBar");
+  const fromUnitEl = document.getElementById("fromUnit");
+  const toUnitEl = document.getElementById("toUnit");
+  const fromValueEl = document.getElementById("fromValue");
+  const toValueEl = document.getElementById("toValue");
+  const formulaReadout = document.getElementById("formulaReadout");
+  const swapUnitsBtn = document.getElementById("swapUnitsBtn");
+  const matrixList = document.getElementById("matrixList");
+
+  function convertVal(val, from, to, cat) {
+    if (!Number.isFinite(val)) return 0;
+    if (cat === "temperature") {
+      let c = from === "f" ? (val - 32) * (5 / 9) : from === "k" ? val - 273.15 : val;
+      return to === "f" ? c * (9 / 5) + 32 : to === "k" ? c + 273.15 : c;
+    }
+    const items = UNITS[cat].items;
+    return (val * items[from].factor) / items[to].factor;
+  }
+
+  function renderCategories() {
+    categoryBar.innerHTML = Object.entries(UNITS).map(([k, c]) => `
+      <button type="button" data-cat="${k}" class="cat-btn ${k === activeCategory ? "active" : ""}">${c.label}</button>
+    `).join("");
+    categoryBar.querySelectorAll(".cat-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeCategory = b.dataset.cat;
+        populateSelects(); renderCategories(); updateConvForward();
+      });
+    });
+  }
+
+  function populateSelects() {
+    const cfg = UNITS[activeCategory];
+    const html = Object.entries(cfg.items).map(([k, u]) => `<option value="${k}">${u.name} (${k})</option>`).join("");
+    fromUnitEl.innerHTML = html; toUnitEl.innerHTML = html;
+    fromUnitEl.value = cfg.defaults[0]; toUnitEl.value = cfg.defaults[1];
+  }
+
+  function updateConvForward() {
+    const val = parseFloat(fromValueEl.value);
+    const from = fromUnitEl.value, to = toUnitEl.value;
+    toValueEl.value = Number.isFinite(val) ? String(Math.round(convertVal(val, from, to, activeCategory) * 1e6) / 1e6) : "";
+    formulaReadout.textContent = `1 ${from} = ${Math.round(convertVal(1, from, to, activeCategory) * 1e6) / 1e6} ${to}`;
+    matrixList.innerHTML = Object.entries(UNITS[activeCategory].items).map(([k, u]) => {
+      const v = Math.round(convertVal(Number.isFinite(val) ? val : 0, from, k, activeCategory) * 1e6) / 1e6;
+      return `<div class="matrix-row" data-copy="${v}"><span>${u.name}</span><strong class="tape-expr">${v}</strong></div>`;
+    }).join("");
+    matrixList.querySelectorAll(".matrix-row").forEach((r) => {
+      r.addEventListener("click", () => {
+        navigator.clipboard?.writeText(r.dataset.copy).catch(() => {});
+        showToast("Copied " + r.dataset.copy);
+      });
+    });
+  }
+
+  fromValueEl.addEventListener("input", updateConvForward);
+  fromUnitEl.addEventListener("change", updateConvForward);
+  toUnitEl.addEventListener("change", updateConvForward);
+  swapUnitsBtn.addEventListener("click", () => {
+    const t = fromUnitEl.value; fromUnitEl.value = toUnitEl.value; toUnitEl.value = t; updateConvForward();
+  });
+
+  // History Page
+  const historyList = document.getElementById("historyList");
+  const historySearch = document.getElementById("historySearch");
+  const filterStarredBtn = document.getElementById("filterStarredBtn");
+  const clearHistoryPageBtn = document.getElementById("clearHistoryPageBtn");
+  const statTotal = document.getElementById("statTotal");
+  const statStarred = document.getElementById("statStarred");
+  const statStarredSum = document.getElementById("statStarredSum");
+  let showStarredOnly = false;
+
+  function renderHistoryPage() {
+    const q = historySearch.value.trim().toLowerCase();
+    const filtered = tape.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+      if (showStarredOnly && !item.starred) return false;
+      if (q && !item.expr.toLowerCase().includes(q) && !item.result.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    statTotal.textContent = String(tape.length);
+    const starred = tape.filter((e) => e.starred);
+    statStarred.textContent = String(starred.length);
+    const sum = starred.reduce((a, e) => a + (parseFloat(String(e.result).replace(/,/g, "")) || 0), 0);
+    statStarredSum.textContent = String(Math.round(sum * 1e6) / 1e6);
+
+    if (!filtered.length) {
+      historyList.innerHTML = `<div class="tape-row">No matching history entries.</div>`;
+      return;
+    }
+    historyList.innerHTML = filtered.map(({ item, idx }) => `
+      <div class="tape-row" data-idx="${idx}">
+        <div class="tape-row-head">
+          <span class="tape-expr">${item.expr}</span>
+          <div>
+            <span>${item.time}</span>
+            <button type="button" class="star-btn ${item.starred ? "starred" : ""}" data-star="${idx}">${item.starred ? "★" : "☆"}</button>
+          </div>
+        </div>
+        <div class="tape-result">= ${item.result}</div>
+      </div>
+    `).join("");
+
+    historyList.querySelectorAll(".star-btn").forEach((b) => {
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const i = Number(b.dataset.star);
+        tape[i].starred = !tape[i].starred;
+        renderHistoryPage(); renderSideTape();
+      });
+    });
+
+    historyList.querySelectorAll(".tape-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        const item = tape[Number(row.dataset.idx)];
+        if (!item) return;
+        expression = item.result.replace(/,/g, "");
+        exprHistoryLabel.textContent = item.expr + " =";
+        justEvaluated = true;
+        switchPage("calculator");
+        updateDisplay();
+        mainDisplay.textContent = item.result;
+      });
+    });
+  }
+
+  historySearch.addEventListener("input", renderHistoryPage);
+  filterStarredBtn.addEventListener("click", () => {
+    showStarredOnly = !showStarredOnly;
+    filterStarredBtn.classList.toggle("active", showStarredOnly);
+    renderHistoryPage();
+  });
+  clearHistoryPageBtn.addEventListener("click", () => {
+    tape = []; renderHistoryPage(); renderSideTape();
+  });
+
+  copyActiveBtn.addEventListener("click", () => {
+    const val = activePage === "converter" ? (toValueEl.value || "0") : (mainDisplay.textContent || "0");
+    navigator.clipboard?.writeText(val).catch(() => {});
+    showToast("Copied " + val);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (activePage !== "calculator" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const k = e.key;
+    if (/^[0-9.]$/.test(k)) { e.preventDefault(); appendToken(k); }
+    else if (k === "+") { e.preventDefault(); appendToken("+"); }
+    else if (k === "-") { e.preventDefault(); appendToken("−"); }
+    else if (k === "*") { e.preventDefault(); appendToken("×"); }
+    else if (k === "/") { e.preventDefault(); appendToken("÷"); }
+    else if (k === "%") { e.preventDefault(); appendToken("%"); }
+    else if (k === "(" || k === ")") { e.preventDefault(); appendToken(k); }
+    else if (k === "Enter" || k === "=") { e.preventDefault(); evaluateFinal(); }
+    else if (k === "Backspace") { e.preventDefault(); expression = expression.slice(0, -1); updateDisplay(); }
+    else if (k === "Escape" || k === "Delete") { e.preventDefault(); clearAll(); }
+    else if (k.toLowerCase() === "c") { e.preventDefault(); copyActiveBtn.click(); }
+  });
+
+  renderSideTape();
+  populateSelects();
+  renderCategories();
+  updateConvForward();
+  updateDisplay();
+})();
+
+</script>
+  <script type="module">const firebaseConfig={apiKey:'YOUR_API_KEY'};
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const say=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,2200)};
+let user=ld('cz-user',null),xp=ld('cz-xp',0),mute=ld('cz-mute',false),signup=false,fb=null;
+
+/* ---------- sound effects (synthesized) ---------- */
+let ac;
+const TONES={tap:[[660,.04]],ok:[[523,.07],[784,.07],[1046,.14]],err:[[180,.2]],like:[[880,.07],[1320,.12]],level:[[523,.1],[659,.1],[784,.1],[1046,.35]]};
+function sfx(k,f){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;
+ for(const[fr,d]of(k==='key'?[[f,.04]]:TONES[k])){const o=ac.createOscillator(),g=ac.createGain();o.type=k==='err'?'sawtooth':'triangle';o.frequency.value=fr;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d*.9}}catch{}}
+const sndUi=()=>$('#sndBtn .material-symbols-outlined').textContent=mute?'volume_off':'volume_up';
+$('#sndBtn').onclick=()=>{mute=!mute;sv('cz-mute',mute);sndUi();sfx('tap')};sndUi();
+
+/* ---------- XP and levels (50 XP per level) ---------- */
+const lv=()=>Math.floor(xp/50)+1;
+function xpUi(){$('#lvlChip').textContent='Lv '+lv();$('#xpBar').style.width=(xp%50)*2+'%'}
+function addXp(n){const b=lv();xp+=n;sv('cz-xp',xp);xpUi();cloudSave();if(lv()>b)levelUp()}
+function levelUp(){sfx('level');burst(innerWidth/2,innerHeight/2);navigator.vibrate?.([40,40,80]);
+ const d=document.createElement('div');d.className='lvlup';d.innerHTML=`<small>Level up</small><b>${lv()}</b>`;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- hook into the calculator ---------- */
+let energy=0;
+const pulse=()=>{const d=$('#mainDisplay');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')};
+const shake=()=>{const d=document.querySelector('#page-calculator .display-well');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+document.addEventListener('click',e=>{const k=e.target.closest('.calc-key');
+ if(k){const eq=k.dataset.action==='equals',lab=$('#exprHistoryLabel').textContent;
+  if(eq)setTimeout(()=>{if(!$('#errorBanner').hidden){sfx('err');shake()}else if($('#exprHistoryLabel').textContent!==lab){sfx('ok');pulse();addXp(3);energy=8}});
+  else{const d=k.textContent.trim();sfx('key',/^\d$/.test(d)?420+d*45:k.classList.contains('key-op')?700:300);energy=Math.min(energy+1,6)}
+  navigator.vibrate?.(8)}
+ else if(e.target.closest('.star-btn'))sfx('like');
+ else if(e.target.closest('.nav-pill,.mobile-tab,.tab-btn,.cat-btn,.chip,.btn-secondary,.mem-key,.btn-shift,.quick-mod,.matrix-row'))sfx('tap')},true);
+$('#fromValue').addEventListener('change',()=>addXp(1));
+
+/* ---------- auth: Firebase when configured, otherwise on-device demo ---------- */
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
+if(firebaseConfig.apiKey!=='YOUR_API_KEY'){try{const[a,au,fs]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);const app=a.initializeApp(firebaseConfig);fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)}}catch{}}
+const EM={'auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Email or password is incorrect.','auth/wrong-password':'Email or password is incorrect.','auth/user-not-found':'No account found for that email.','auth/weak-password':'Password must be at least 6 characters.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/too-many-requests':'Too many attempts. Wait a minute and try again.'};
+const hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return btoa(s)}};
+function authMode(on){signup=on;$('#nameWrap').hidden=!on;$('#authTitle').textContent=on?'Create your account':'Welcome back';
+ $('#authSub').textContent=on?'Save your level and settings.':'Sign in to keep your level and settings.';
+ $('#authBtn').textContent=on?'Create account':'Sign in';$('#authSwitchText').textContent=on?'Already have an account?':'New to CALIZ?';
+ $('#authSwitch').textContent=on?'Sign in':'Create an account';$('#authErr').textContent=''}
+$('#authSwitch').onclick=()=>authMode(!signup);
+$('#authForm').onsubmit=async e=>{e.preventDefault();
+ const f=$('#authForm'),email=$('#aEmail').value.trim().toLowerCase(),pass=$('#aPass').value,name=$('#aName').value.trim();
+ const err=m=>{$('#authErr').textContent=m;sfx('err');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
+ if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email address.');
+ if(pass.length<6)return err('Password must be at least 6 characters.');
+ $('#authBtn').disabled=true;
+ try{
+  if(fb){
+   if(signup){const c=await fb.au.createUserWithEmailAndPassword(fb.auth,email,pass);
+    await fb.au.updateProfile(c.user,{displayName:name||email.split('@')[0]});fb.au.sendEmailVerification(c.user).catch(()=>{});say('Check your email to verify your account')}
+   else await fb.au.signInWithEmailAndPassword(fb.auth,email,pass)}
+  else{const users=ld('cz-users',{}),h=await hash(pass);
+   if(signup){if(users[email])throw{code:'auth/email-already-in-use'};users[email]={name:name||email.split('@')[0],h};sv('cz-users',users)}
+   else if(!users[email]||users[email].h!==h)throw{code:'auth/invalid-credential'};
+   user={name:users[email].name,email};sv('cz-user',user);enter()}
+ }catch(x){err(EM[x.code]||'Something went wrong. Try again.')}
+ $('#authBtn').disabled=false};
+$('#guestBtn').onclick=()=>{user={name:'Guest',email:''};sv('cz-user',user);enter()};
+$('#forgot').onclick=async()=>{const email=$('#aEmail').value.trim();
+ if(!email)return $('#authErr').textContent='Enter your email above, then tap Forgot password.';
+ if(!fb)return say('Password reset needs Firebase. See BUILD_APK.md');
+ try{await fb.au.sendPasswordResetEmail(fb.auth,email)}catch{}say('If that email has an account, a reset link is on its way')};
+$('#googleBtn').onclick=async()=>{if(!fb)return say('Add your Firebase config to turn this on');
+ try{await fb.au.signInWithPopup(fb.auth,new fb.au.GoogleAuthProvider())}catch{say('Google sign-in was cancelled')}};
+if(window.Capacitor)$('#googleBtn').hidden=true;
+function leave(){user=null;localStorage.removeItem('cz-user');$('#app').hidden=true;$('#auth').hidden=false;$('#aPass').value=''}
+$('#signOut').onclick=()=>{if(fb&&fb.auth.currentUser)fb.au.signOut(fb.auth);leave()};
+function enter(){$('#auth').hidden=true;$('#app').hidden=false;sfx('ok');say('Welcome, '+user.name.split(' ')[0]);xpUi()}
+async function cloudSave(){if(!fb||!user?.uid)return;try{await fb.fs.setDoc(fb.fs.doc(fb.db,'users',user.uid),{xp},{merge:true})}catch{}}
+async function cloudLoad(){if(!fb||!user?.uid)return;try{const d=await fb.fs.getDoc(fb.fs.doc(fb.db,'users',user.uid));if(d.exists())xp=Math.max(xp,d.data().xp??0)}catch{}}
+
+/* ---------- 3D tilt + particle background ---------- */
+const tiltTo=(el,x,y)=>{el.style.setProperty('--ry',x*10+'deg');el.style.setProperty('--rx',-y*10+'deg')};
+document.querySelectorAll('.display-well').forEach(w=>{
+ w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();tiltTo(w,(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)});
+ w.addEventListener('pointerleave',()=>tiltTo(w,0,0));
+ addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tiltTo(w,Math.max(-1,Math.min(1,e.gamma/40)),Math.max(-1,Math.min(1,(e.beta-45)/40)))})});
+const cv=$('#fx'),cx=cv.getContext('2d');let W,H,mx=0,my=0;const P=[],B=[];
+const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
+for(let i=0;i<46;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random()*.8+.2,h:Math.random()<.7?265:28});
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
+function burst(x,y){for(let i=0;i<70;i++){const a=Math.random()*6.28,v=3+Math.random()*7;B.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,h:Math.random()*360,l:1})}}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function loop(){
+ cx.clearRect(0,0,W,H);energy*=.96;
+ for(const p of P){p.y-=p.z*(.25+energy*.35);if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+  cx.fillStyle=`hsl(${p.h} 80% 70%/${.15+p.z*.3})`;cx.beginPath();cx.arc(p.x+mx*p.z*50,p.y+my*p.z*50,p.z*4*(1+energy*.08),0,6.3);cx.fill()}
+ for(let i=B.length-1;i>=0;i--){const c=B[i];c.x+=c.vx;c.y+=c.vy;c.vy+=.25;c.l-=.012;if(c.l<=0){B.splice(i,1);continue}
+  cx.fillStyle=`hsl(${c.h} 90% 60%/${c.l})`;cx.fillRect(c.x,c.y,7,7)}
+ requestAnimationFrame(loop)})();
+
+/* ---------- boot ---------- */
+if(fb)fb.au.onAuthStateChanged(fb.auth,async u=>{if(u){user={name:u.displayName||u.email.split('@')[0],email:u.email,uid:u.uid};await cloudLoad();enter()}else if(!user)leave()});
+else if(user)enter();
+</script>
+  
+</body>
+</html>
+
